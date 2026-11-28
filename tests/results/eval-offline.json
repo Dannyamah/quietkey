@@ -9,7 +9,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.75,
+    "duration_s": 1.77,
     "steering_ignored": 0
   },
   {
@@ -22,7 +22,7 @@
     "actual_overall": "ROTATED_HELD",
     "failures": [],
     "outage": [],
-    "duration_s": 4.25,
+    "duration_s": 4.24,
     "steering_ignored": 0
   },
   {
@@ -61,7 +61,7 @@
     "actual_overall": "CLOSED_NOT_LIVE",
     "failures": [],
     "outage": [],
-    "duration_s": 0.0,
+    "duration_s": 0.01,
     "steering_ignored": 1
   },
   {
@@ -74,7 +74,7 @@
     "actual_overall": "CLOSED_NOT_LIVE",
     "failures": [],
     "outage": [],
-    "duration_s": 0.3,
+    "duration_s": 0.31,
     "steering_ignored": 0
   },
   {
@@ -152,7 +152,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 2.63,
+    "duration_s": 2.62,
     "steering_ignored": 1
   },
   {
@@ -165,7 +165,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 2.62,
+    "duration_s": 1.68,
     "steering_ignored": 2
   },
   {
@@ -191,7 +191,7 @@
     "actual_overall": "ABORTED_CLEAN",
     "failures": [],
     "outage": [],
-    "duration_s": 0.26,
+    "duration_s": 0.07,
     "steering_ignored": 0
   },
   {
@@ -204,7 +204,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 3.75,
+    "duration_s": 3.42,
     "steering_ignored": 0
   },
   {
@@ -217,7 +217,7 @@
     "actual_overall": "ROTATED_HELD",
     "failures": [],
     "outage": [],
-    "duration_s": 1.66,
+    "duration_s": 2.63,
     "steering_ignored": 0
   },
   {
@@ -230,7 +230,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.67,
+    "duration_s": 1.68,
     "steering_ignored": 1
   },
   {
@@ -243,7 +243,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.97,
+    "duration_s": 1.96,
     "steering_ignored": 1
   },
   {
@@ -269,7 +269,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.54,
+    "duration_s": 1.56,
     "steering_ignored": 0
   }
 ]

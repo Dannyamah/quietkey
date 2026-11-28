@@ -64,6 +64,7 @@ Why so little model? Every decision that can cause an outage or a leak is checka
 | Offline | `quietkey run S02` | Nothing. Heuristic analyzer, template report. Same decisions, because decisions never come from the model. |
 | Live model | `quietkey run S02 --model claude [--record]` | `ANTHROPIC_API_KEY`. `--record` writes a cassette for replay. |
 | Eval | `make eval` | Runs all scenarios and writes the confusion matrix to `tests/results/`. |
+| Live monitor | `quietkey run S02 --monitor --open --quiet-window 15` or `quietkey monitor` | A browser. Local page with usage chart, gate, audit and kill button. |
 | Ablations | `make ablations` | Re-runs the eval with the revoke rule weakened three ways, to show what each half prevents. |
 
 There is no Docker. Services are Python subprocesses and the vault is SQLite.

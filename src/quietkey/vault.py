@@ -150,6 +150,17 @@ class FakeVault:
             ).fetchall()
         return [(r[0], r[1]) for r in rows if r[0] not in exclude]
 
+    def access_since(self, since: float) -> list[tuple[str, int, str, float]]:
+        """(path, version, consumer, ts) rows since a timestamp, for the live monitor."""
+        with self._conn() as c:
+            return c.execute(
+                "SELECT path, version, consumer, ts FROM access_log WHERE ts>=? ORDER BY ts", (since,)
+            ).fetchall()
+
+    def paths(self) -> list[str]:
+        with self._conn() as c:
+            return [r[0] for r in c.execute("SELECT DISTINCT path FROM secrets ORDER BY path")]
+
     def last_use(self, path: str, version: int) -> float | None:
         with self._conn() as c:
             row = c.execute(

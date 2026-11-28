@@ -38,6 +38,12 @@ def cmd_run(args: argparse.Namespace) -> int:
     from .evaluate import run_scenario
 
     sc = Scenario.load(find_scenario(args.scenario))
+    timing = sc.spec.setdefault("timing", {})
+    if args.quiet_window is not None:
+        timing["quiet_window"] = args.quiet_window
+        timing["max_observe"] = max(timing.get("max_observe", 4.0), args.quiet_window * 2.5)
+    if args.max_observe is not None:
+        timing["max_observe"] = args.max_observe
     kill_file = _kill_file(args.state)
     kill_file.unlink(missing_ok=True)  # a stale kill from a previous run must not abort this one
     try:
@@ -49,6 +55,19 @@ def cmd_run(args: argparse.Namespace) -> int:
     print(f"   kill switch: `quietkey kill` or create {kill_file}")
     if args.ablation != "none":
         print(f"   ABLATION: {args.ablation} (revoke rule deliberately weakened for comparison)")
+    mon = None
+    if args.monitor:
+        from .monitor import MonitorServer
+
+        mon = MonitorServer(args.state, port=args.port)
+        mon.serve_in_thread()
+        print(f"   live monitor: {mon.url}")
+        if args.open:
+            import webbrowser
+
+            webbrowser.open(mon.url)
+        if args.wait:
+            input("   press Enter to start the run... ")
     result, verdict = run_scenario(sc, args.state / "runs" / sc.id, model, kill_file, echo=print, ablation=args.ablation)
     print(f"\nresult:   {result.overall.value}")
     print(f"expected: {verdict.expected_overall}  ->  {'PASS' if verdict.passed else 'FAIL'} ({verdict.cell})")
@@ -57,7 +76,32 @@ def cmd_run(args: argparse.Namespace) -> int:
     print(f"report:   {result.report_path}\naudit:    {result.audit_path}")
     if result.model_calls:
         print(f"model:    {result.model} calls={result.model_calls} cost=${result.cost_usd:.4f}")
+    if mon:
+        print(f"\nmonitor still serving at {mon.url}  (Ctrl-C to exit)")
+        try:
+            while True:
+                input()
+        except (KeyboardInterrupt, EOFError):
+            mon.shutdown()
     return 0 if verdict.passed else 1
+
+
+def cmd_monitor(args: argparse.Namespace) -> int:
+    from .monitor import MonitorServer
+
+    mon = MonitorServer(args.state, port=args.port)
+    print(f"quietkey live monitor: {mon.url}  (watching {args.state.resolve() / 'runs'}; Ctrl-C to exit)")
+    if args.open:
+        import webbrowser
+
+        webbrowser.open(mon.url)
+    try:
+        mon.httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        mon.httpd.server_close()
+    return 0
 
 
 def cmd_eval(args: argparse.Namespace) -> int:
@@ -132,7 +176,18 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("run", help="run one scenario end to end in the sandbox")
     r.add_argument("scenario", help="scenario id (S02) or directory")
     _add_model_args(r)
+    r.add_argument("--monitor", action="store_true", help="serve the live monitor during the run")
+    r.add_argument("--open", action="store_true", help="open the monitor in a browser")
+    r.add_argument("--wait", action="store_true", help="with --monitor, wait for Enter before starting")
+    r.add_argument("--port", type=int, default=8765)
+    r.add_argument("--quiet-window", type=float, help="override the scenario's quiet window (seconds), e.g. 15 for a demo")
+    r.add_argument("--max-observe", type=float, help="override the observation budget (seconds)")
     r.set_defaults(fn=cmd_run)
+
+    m = sub.add_parser("monitor", help="serve the live monitor for runs in the state directory")
+    m.add_argument("--port", type=int, default=8765)
+    m.add_argument("--open", action="store_true", help="open in a browser")
+    m.set_defaults(fn=cmd_monitor)
 
     e = sub.add_parser("eval", help="run all scenarios and write the confusion matrix")
     e.add_argument("--only", nargs="*", help="scenario ids to include")

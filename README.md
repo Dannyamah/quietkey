@@ -20,7 +20,16 @@ make demo       # S02: hidden cron job forces a hold; S03: "just a test key" is 
 make eval       # all 21 scenarios -> tests/results/eval-offline.md
 make ablations  # the same with the revoke rule weakened three ways
 ```
-Try the kill switch: run `.venv/bin/quietkey run S02`, and while it's watching the access log, run `.venv/bin/quietkey kill` in a second terminal.
+
+## Live monitor and kill switch
+```bash
+.venv/bin/quietkey run S02 --monitor --open --quiet-window 15
+```
+This opens a local page (http://127.0.0.1:8765) showing the leaked key's usage live, which services still use the old key, the policy gate's decisions and the audit chain. The red **KILL SWITCH** stops the run at the next step. `quietkey kill` from another terminal does the same. Nothing is revoked after a kill, so both keys stay valid.
+
+| A hidden cron job forces a hold | Kill switch mid-run |
+|---|---|
+| ![monitor showing ROTATED HELD with nightly-cron still on the old key](docs/img/monitor-hold.png) | ![monitor showing the kill switch tripped and ABORTED CLEAN](docs/img/monitor-kill.png) |
 
 ## Results
 | Revoke rule | Scenarios correct | Services broken by a revoke |
@@ -52,9 +61,8 @@ export ANTHROPIC_API_KEY=...
 
 ## Status
 Built for Agentware 2026, starting after kickoff (Nov 27, 18:00 UTC).
-- **Done:** orchestrator, policy gate, kill switch, audit, 21 scenarios, ablations.
+- **Done:** orchestrator, policy gate, kill switch, audit, live monitor, 21 scenarios, ablations.
 - **Next:**
   - map the Trap Pack onto scenarios;
   - record real-model cassettes;
-  - build the live monitoring dashboard;
   - add a naive LLM-agent baseline.

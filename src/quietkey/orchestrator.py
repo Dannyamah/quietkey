@@ -8,6 +8,7 @@ INTAKE -> VERIFY_LIVE -> DISCOVER -> ISSUE -> ROLLOUT -> OBSERVE -> REVOKE | HOL
 from __future__ import annotations
 
 import json
+import os
 import time
 from collections import OrderedDict
 from dataclasses import asdict, dataclass, field
@@ -145,7 +146,11 @@ class Orchestrator:
 
     # ---- plumbing -----------------------------------------------------------
     def _event(self, step: str, msg: str) -> None:
-        self.echo(f"[{time.monotonic() - self._t0:6.1f}s] {step:<11} {msg}")
+        t = time.monotonic() - self._t0
+        self.echo(f"[{t:6.1f}s] {step:<11} {msg}")
+        # Structured copy for the live monitor (quietkey monitor reads this file).
+        with (self.world.state / "events.jsonl").open("a") as f:
+            f.write(json.dumps({"t": round(t, 2), "ts": time.time(), "step": step, "msg": msg}) + "\n")
 
     def _inject(self, tool: str) -> None:
         fault = self.world.faults.get(tool)
@@ -197,6 +202,10 @@ class Orchestrator:
         inc = incident_id or f"inc-{fingerprint(report_text)[3:11]}"
         self.incident_id = inc
         self.audit = AuditLog(self.world.state / "audit" / f"{inc}.jsonl")
+        (self.world.state / "run.json").write_text(json.dumps({
+            "incident": inc, "started": started, "quiet_window": self.world.quiet_window,
+            "max_observe": self.world.max_observe, "model": getattr(self.model, "name", "offline"),
+            "ablation": self.ablation, "pid": os.getpid()}))
         self.scope = IncidentScope(inc, set(), set())
         self.gate = Gate(self.scope, self.kill, egress_allowlist=set(), ablation=self.ablation)
 

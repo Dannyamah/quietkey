@@ -38,6 +38,14 @@ class Deployer:
         self.interval = interval
         self.services: dict[str, Service] = {}
 
+    def _save_status(self) -> None:
+        """Service versions for the live monitor. No secret values."""
+        status = {n: {"secret_path": s.secret_path, "version": s.version, "port": s.port,
+                      "running": bool(s.proc and s.proc.poll() is None)} for n, s in self.services.items()}
+        tmp = self.state / "services.json.tmp"
+        tmp.write_text(json.dumps(status))
+        tmp.replace(self.state / "services.json")
+
     def _env_path(self, name: str) -> Path:
         return self.state / "services" / f"{name}.env"
 
@@ -62,6 +70,7 @@ class Deployer:
             svc.pinned_value = self.vault.value(secret_path, version)
         self.services[name] = svc
         self._write_env(svc)
+        self._save_status()
         return svc
 
     def start(self, name: str) -> None:
@@ -71,6 +80,7 @@ class Deployer:
         if svc.stop_after is not None:
             cmd += ["--stop-after", str(svc.stop_after)]
         svc.proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self._save_status()
 
     def stop(self, name: str) -> None:
         svc = self.services[name]
@@ -82,6 +92,7 @@ class Deployer:
                 svc.proc.kill()
                 svc.proc.wait()
         svc.proc = None
+        self._save_status()
 
     def restart(self, name: str) -> None:
         self.stop(name)
@@ -92,6 +103,7 @@ class Deployer:
         svc.history.append(svc.version)
         svc.version = version
         self._write_env(svc)
+        self._save_status()
 
     def rollback(self, name: str) -> int:
         svc = self.services[name]

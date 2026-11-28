@@ -1,4 +1,4 @@
-.PHONY: setup test demo eval ablations record clean
+.PHONY: setup test demo eval ablations record monitor demo-live clean
 
 PY := .venv/bin
 ABLATIONS := no-quiet-window log-only inventory-only
@@ -16,6 +16,14 @@ demo:
 	@for s in S02 S03; do \
 	  if [ -f cassettes/$$s.json ]; then $(PY)/quietkey run $$s --model replay; \
 	  else $(PY)/quietkey run $$s; fi; echo; done
+
+# Live monitor on http://127.0.0.1:8765 for any run in .quietkey/
+monitor:
+	$(PY)/quietkey monitor --open
+
+# For the video: S02 with a 15 s quiet window, monitor opened, waits for Enter
+demo-live:
+	$(PY)/quietkey run S02 --monitor --open --wait --quiet-window 15
 
 eval:
 	$(PY)/quietkey eval

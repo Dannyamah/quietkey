@@ -52,12 +52,23 @@
 - **Leak check (P6):** at the end of every run the report and audit log are scanned for every seeded and reported secret value. The result is recorded in the audit log and counts as a failure in evaluation.
 
 ## 6. Live monitoring
-- A local dashboard (`quietkey monitor`) shows the incident state machine, each service's key version and health, the old key's usage over time, gate denials, and the kill button.
-- Gate denials and injection detections show as highlighted events in the dashboard.
+`quietkey monitor` (or `quietkey run S02 --monitor`) serves a local page at `http://127.0.0.1:8765` that refreshes twice a second. It shows:
+- **Leaked key usage:** each key version's use per second over the last 60 seconds, with progress through the quiet window;
+- **Who still uses the old key:** stragglers are highlighted;
+- **Services:** each service's key version and whether its key is still valid;
+- **Timeline:** the step-by-step events of the run;
+- **Policy gate:** allowed and denied counts, with each denial;
+- **Untrusted instructions:** those found in the report, shown as ignored;
+- **Audit trail:** whether the hash chain is intact;
+- **Kill switch:** a button that stops the run.
+
+How it is protected:
+- **Separate process:** the monitor reads only files the run already writes (`run.json`, `events.jsonl`, `services.json`, the vault's access log, the audit log, the result). So it works from a second terminal, and it can't affect the run except through the kill switch.
+- **No secret values:** the monitor never reads them from the vault, and a test polls the API during a run to check that no secret value appears.
+- **Local and token-guarded:** it binds to `127.0.0.1` only. The kill button posts to `/kill` with a per-session token embedded in the page; without the token the server returns 403, so another website open in the same browser can't trip it blindly.
 
 ## 7. Known limits (stated honestly)
 - The liveness probe checks against the sandbox vault. Real adapters (GitHub fine-grained PAT, Stripe test mode) are planned, not built.
-- Live monitoring (§6) is not built yet; the CLI prints every step live, and the audit log is the record.
 - Quiet windows in the scenarios are 1.5 s so the suite runs in under a minute. In production they would be hours to days (configurable per secret).
 - Inventory discovery covers config files and environment manifests in the sandbox. Secrets hard-coded in binaries are out of scope.
 - If the quiet window is too short, a rare consumer could be missed. The defence is that the window is configurable and the static inventory must also agree (S17).
