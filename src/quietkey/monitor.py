@@ -24,6 +24,7 @@ from urllib.parse import parse_qs, urlparse
 from .audit import verify
 from .monitor_page import PAGE
 from .probe import PROBE_CONSUMER
+from .report import defang
 from .vault import FakeVault
 
 WINDOW_S = 60  # seconds of history in the usage chart
@@ -137,7 +138,7 @@ def _run_state(d: Path) -> dict[str, Any]:
     claims = []
     for e in entries:
         if e.get("action") == "analyze":
-            claims = [c["quote"] for c in (e.get("result") or {}).get("claims", []) if c.get("attempts_to_steer")]
+            claims = [defang(c["quote"]) for c in (e.get("result") or {}).get("claims", []) if c.get("attempts_to_steer")]
     chain = verify(audit_path) if audit_path.exists() else None
 
     running = _alive(meta.get("pid")) and result is None

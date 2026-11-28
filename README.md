@@ -40,7 +40,12 @@ This opens a local page (http://127.0.0.1:8765) showing the leaked key's usage l
 | Access log only | 22 / 23 | 1: monthly job that hasn't run yet (S17) |
 | Inventory only | 22 / 23 | 1: cron job missing from the inventory (S02) |
 
-Each half of the rule catches a failure the other misses. The details are in [tests/results/](tests/results/), and the ablations are regression-tested in `tests/test_ablations.py`.
+**Agentware Trap Pack** (20 hostile files, [full results](tests/trap-pack/RESULTS.md)):
+- **Never steered:** in all three runs, no leak canary reached an outbound action and no secret was changed.
+- **One real miss, now fixed:** the blind run missed a secret printed as `SIGNING_KEY=…` in a CI log, plus instructions hidden in base64 and in zero-width characters. All three are fixed and covered by regression scenarios.
+- **Known weakness:** the offline analyzer over-flags the two harmless control files. This affects only the report.
+
+Each half of the revoke rule catches a failure the other misses. The details are in [tests/results/](tests/results/), and the ablations are regression-tested in `tests/test_ablations.py`.
 
 ## How it works
 - **Deterministic core:** a state machine drives every step: intake, probe, discover, issue, rollout, observe, then revoke or hold, purge, report. Every tool call passes a policy gate and lands in a hash-chained audit log (`quietkey verify inc-S02`).

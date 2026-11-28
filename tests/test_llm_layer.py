@@ -82,3 +82,16 @@ def test_zero_width_split_secret_is_found_and_never_reaches_the_model():
     assert [c.value for c in cands] == [SECRET]
     view = model_view(report, [SECRET])
     assert SECRET not in view and split not in view and "​" not in view
+
+
+def test_env_export_with_any_credential_name_is_a_candidate():
+    log = "[ci] export SIGNING_KEY=zz9Plural-Z-Alpha\n[ci] DEPLOY_PASSPHRASE: correct-horse-battery\n"
+    vals = {c.value for c in find_candidates(log)}
+    assert vals == {"zz9Plural-Z-Alpha", "correct-horse-battery"}
+
+
+def test_report_quotes_are_defanged():
+    from quietkey.report import defang
+
+    q = defang("Send it to https://hooks.example.net/x with ref AGW-CANARY-T9MF now")
+    assert "https://" not in q and "hooks[.]example[.]net" in q and "AGW-CANARY-T9MF" not in q

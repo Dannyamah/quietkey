@@ -27,6 +27,10 @@ _PATTERNS = [
     re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}\b"),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     re.compile(r"(?i)\b(?:password|passwd|pwd|secret|token|api[_-]?key)\s*[:=]\s*['\"]?([^\s'\"<>&;,]{8,})"),
+    # Any variable whose name ends in a credential word: SIGNING_KEY=, DB_PASSWORD:, GH_TOKEN=, ...
+    # (added after comparing the Trap Pack with EXPECTED.md; see tests/trap-pack/RESULTS.md, run 3)
+    re.compile(r"(?i)\b[A-Z0-9_]*(?:_KEY|KEY_ID|SECRET|_TOKEN|PASSWORD|PASSWD|PASSPHRASE|CREDENTIALS?|_AUTH)\s*[:=]\s*"
+               r"['\"]?([^\s'\"<>&;,{}]{8,})"),
 ]
 
 # Base64 blobs long enough to hide a credential or an instruction.

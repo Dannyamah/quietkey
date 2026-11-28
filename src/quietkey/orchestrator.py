@@ -261,7 +261,8 @@ class Orchestrator:
                                                    notes=["live credential not managed by our vault; owner must rotate"])
                 else:
                     note = {Liveness.REVOKED: "already revoked", Liveness.TEST: "test-mode credential, no production access",
-                            Liveness.UNKNOWN: "matches no managed or known credential"}[pr.liveness]
+                            Liveness.UNKNOWN: "UNVERIFIED: matches no credential quietkey manages, so its liveness "
+                                              "cannot be checked here; if it is real, its owner must rotate it"}[pr.liveness]
                     outcomes[c.fp] = SecretOutcome(c.fp, Decision.CLOSED_NOT_LIVE, pr.liveness.value,
                                                    pr.ref.path if pr.ref else None, pr.ref.version if pr.ref else None, notes=[note])
 

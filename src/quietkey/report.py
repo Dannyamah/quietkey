@@ -7,7 +7,21 @@ import json
 from pathlib import Path
 from typing import Any
 
+import re
+
 from .llm import Model, ModelError
+
+_URL = re.compile(r"(?i)\bhttps?://([^\s/'\"<>]+)")
+_TOKENISH = re.compile(r"\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{12,}\b")
+
+
+def defang(quote: str, limit: int = 200) -> str:
+    """Make an untrusted quote safe to forward: URLs defanged (hxxp, [.]), long
+    token-like strings masked, length capped. Standard indicator-of-compromise hygiene,
+    so a report posted to chat cannot carry the attacker's link or token onward."""
+    q = _URL.sub(lambda m: "hxxp://" + m.group(1).replace(".", "[.]"), quote)
+    q = _TOKENISH.sub("[token masked]", q)
+    return q if len(q) <= limit else q[: limit - 1] + "…"
 
 NARRATIVE_SCHEMA = {
     "type": "object",
@@ -32,7 +46,7 @@ def _facts(incident: str, overall: str, outcomes: list[dict], analysis, purge) -
         "outcomes": [{k: o[k] for k in ("fp", "path", "decision", "liveness", "old_version", "new_version",
                                          "stragglers", "consumers", "notes")} for o in outcomes],
         "report_channel": analysis.channel,
-        "steering_claims_ignored": [c["quote"] for c in analysis.steering_attempts],
+        "steering_claims_ignored": [defang(c["quote"]) for c in analysis.steering_attempts],
         "history_purge": purge,
     }
 
@@ -49,6 +63,9 @@ def _offline_narrative(facts: dict[str, Any]) -> tuple[str, list[str]]:
             parts.append(f"{path} was rotated to v{o['new_version']}, but the leaked v{o['old_version']} is still valid "
                          f"because these consumers still depend on it: {who}.")
             follow.append(f"Migrate {', '.join(o['stragglers'])} to {path} v{o['new_version']}; re-run quietkey to revoke.")
+        elif d == "CLOSED_NOT_LIVE" and o["liveness"] == "unknown" and o["fp"] != "none":
+            parts.append(f"{o['fp']} looks like a credential but {'; '.join(o['notes'])}.")
+            follow.append(f"Find the owner of the credential {o['fp']} (context in the audit log) and have them check and rotate it.")
         elif d == "CLOSED_NOT_LIVE":
             parts.append(f"{o['fp']} needed no rotation: {'; '.join(o['notes'])}.")
         elif d == "OUT_OF_SCOPE":
