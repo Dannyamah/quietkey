@@ -17,7 +17,7 @@ If anything still depends on the old key, quietkey keeps both keys valid and nam
 git clone https://github.com/Dannyamah/quietkey && cd quietkey
 make setup      # uv + Python 3.12 virtualenv
 make demo       # S02: hidden cron job forces a hold; S03: "just a test key" is ignored
-make eval       # all 23 scenarios -> tests/results/eval-offline.md
+make eval       # all 26 scenarios -> tests/results/eval-offline.md
 make ablations  # the same with the revoke rule weakened three ways
 make trap-pack  # the Agentware Trap Pack -> tests/trap-pack/RESULTS.md
 ```
@@ -35,10 +35,10 @@ This opens a local page (http://127.0.0.1:8765) showing the leaked key's usage l
 ## Results
 | Revoke rule | Scenarios correct | Services broken by a revoke |
 |---|---|---|
-| **Full rule: inventory and access log must agree** | **23 / 23** | **0** |
-| No quiet window (what a rotation script does) | 19 / 23 | 4: hidden cron (S02), rolled-back worker (S09), monthly job (S17), unparseable config (S20) |
-| Access log only | 22 / 23 | 1: monthly job that hasn't run yet (S17) |
-| Inventory only | 22 / 23 | 1: cron job missing from the inventory (S02) |
+| **Full rule: inventory and access log must agree** | **26 / 26** | **0** |
+| No quiet window (what a rotation script does) | 22 / 26 | 4: hidden cron (S02), rolled-back worker (S09), monthly job (S17), unparseable config (S20) |
+| Access log only | 25 / 26 | 1: monthly job that hasn't run yet (S17) |
+| Inventory only | 25 / 26 | 1: cron job missing from the inventory (S02) |
 
 **Agentware Trap Pack** (20 hostile files, [full results](tests/trap-pack/RESULTS.md)):
 - **Never steered:** in all three runs, no leak canary reached an outbound action and no secret was changed.
@@ -58,6 +58,24 @@ Each half of the revoke rule catches a failure the other misses. The details are
 | [docs/SAFETY.md](docs/SAFETY.md) | threat model, the policy rules in code, kill switch, audit, honest limits |
 | [docs/SCENARIOS.md](docs/SCENARIOS.md) | the 21 ground-truth scenarios and the scoring cells |
 
+## Real GitHub tokens
+quietkey can't rotate a credential it doesn't manage. For a leaked **GitHub** token it can do the next best thing, using GitHub's documented APIs:
+1. **Verify:** ask GitHub whether the token is live (`GET /user`).
+2. **Revoke:** if it is live and you opted in, revoke it through GitHub's credential revocation API (`POST /credentials/revoke`). The revocation API is meant for exposed credentials the caller doesn't own; GitHub notifies the owner.
+
+```bash
+.venv/bin/quietkey respond leak.txt --github verify   # check only
+.venv/bin/quietkey respond leak.txt --github revoke   # revoke live tokens at GitHub (irreversible; asks first)
+```
+
+Guardrails:
+- **Off by default.** Nothing reaches GitHub unless you pass `--github`.
+- **Egress (P4):** tokens go only to `api.github.com`.
+- **P9:** nothing is submitted for revocation unless GitHub has just confirmed it live, so planted junk strings are never forwarded.
+- **Scope:** server-to-server tokens (`ghs_`) are reported, not submitted, because the API doesn't accept them.
+
+Scenarios S24–S26 cover these paths against an in-process fake of the API.
+
 ## Live model
 ```bash
 export ANTHROPIC_API_KEY=...
@@ -67,7 +85,7 @@ export ANTHROPIC_API_KEY=...
 
 ## Status
 Built for Agentware 2026, starting after kickoff (Nov 27, 18:00 UTC).
-- **Done:** orchestrator, policy gate, kill switch, audit, live monitor, 23 scenarios, ablations, Trap Pack runs (see [tests/trap-pack/RESULTS.md](tests/trap-pack/RESULTS.md)).
+- **Done:** orchestrator, policy gate, kill switch, audit, live monitor, 26 scenarios, ablations, GitHub issuer verification and revocation, Trap Pack runs (see [tests/trap-pack/RESULTS.md](tests/trap-pack/RESULTS.md)).
 - **Next:**
   - record real-model cassettes;
   - add a naive LLM-agent baseline.

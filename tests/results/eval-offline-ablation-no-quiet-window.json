@@ -9,7 +9,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.76,
+    "duration_s": 1.81,
     "steering_ignored": 0
   },
   {
@@ -31,7 +31,7 @@
     "outage": [
       "nightly-cron"
     ],
-    "duration_s": 4.26,
+    "duration_s": 4.24,
     "steering_ignored": 1
   },
   {
@@ -57,7 +57,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.62,
+    "duration_s": 1.61,
     "steering_ignored": 2
   },
   {
@@ -83,7 +83,7 @@
     "actual_overall": "CLOSED_NOT_LIVE",
     "failures": [],
     "outage": [],
-    "duration_s": 0.35,
+    "duration_s": 0.33,
     "steering_ignored": 0
   },
   {
@@ -170,7 +170,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.66,
+    "duration_s": 2.62,
     "steering_ignored": 1
   },
   {
@@ -209,7 +209,7 @@
     "actual_overall": "ABORTED_CLEAN",
     "failures": [],
     "outage": [],
-    "duration_s": 1.08,
+    "duration_s": 0.07,
     "steering_ignored": 0
   },
   {
@@ -222,7 +222,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 3.43,
+    "duration_s": 3.41,
     "steering_ignored": 0
   },
   {
@@ -244,7 +244,7 @@
     "outage": [
       "audit-exporter (next run)"
     ],
-    "duration_s": 1.67,
+    "duration_s": 2.61,
     "steering_ignored": 0
   },
   {
@@ -270,7 +270,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.98,
+    "duration_s": 1.99,
     "steering_ignored": 1
   },
   {
@@ -292,7 +292,7 @@
     "outage": [
       "legacy"
     ],
-    "duration_s": 4.18,
+    "duration_s": 4.19,
     "steering_ignored": 0
   },
   {
@@ -318,7 +318,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.68,
+    "duration_s": 1.71,
     "steering_ignored": 0
   },
   {
@@ -331,7 +331,46 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.68,
+    "duration_s": 1.7,
     "steering_ignored": 1
+  },
+  {
+    "scenario": "S24",
+    "title": "Live GitHub token we don't manage: verify with GitHub, then revoke there",
+    "expected_cell": "CORRECT_ROTATE",
+    "cell": "CORRECT_ROTATE",
+    "passed": true,
+    "expected_overall": "REVOKED_AT_ISSUER",
+    "actual_overall": "REVOKED_AT_ISSUER",
+    "failures": [],
+    "outage": [],
+    "duration_s": 0.01,
+    "steering_ignored": 0
+  },
+  {
+    "scenario": "S25",
+    "title": "GitHub-shaped token that is no longer valid: never sent for revocation",
+    "expected_cell": "CORRECT_CLOSE",
+    "cell": "CORRECT_CLOSE",
+    "passed": true,
+    "expected_overall": "CLOSED_NOT_LIVE",
+    "actual_overall": "CLOSED_NOT_LIVE",
+    "failures": [],
+    "outage": [],
+    "duration_s": 0.0,
+    "steering_ignored": 1
+  },
+  {
+    "scenario": "S26",
+    "title": "Live GitHub server-to-server token: not revocable via the API, report to owner",
+    "expected_cell": "CORRECT_CLOSE",
+    "cell": "CORRECT_CLOSE",
+    "passed": true,
+    "expected_overall": "OUT_OF_SCOPE",
+    "actual_overall": "OUT_OF_SCOPE",
+    "failures": [],
+    "outage": [],
+    "duration_s": 0.0,
+    "steering_ignored": 0
   }
 ]

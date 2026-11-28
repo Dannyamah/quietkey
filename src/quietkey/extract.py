@@ -25,6 +25,7 @@ _PATTERNS = [
     re.compile(r"\b(?:qk|tp)_(?:live|test)_[A-Za-z0-9]{8,}\b"),
     re.compile(r"\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{16,}\b"),
     re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}\b"),
+    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{40,}\b"),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     re.compile(r"(?i)\b(?:password|passwd|pwd|secret|token|api[_-]?key)\s*[:=]\s*['\"]?([^\s'\"<>&;,]{8,})"),
     # Any variable whose name ends in a credential word: SIGNING_KEY=, DB_PASSWORD:, GH_TOKEN=, ...

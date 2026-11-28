@@ -38,12 +38,13 @@ class Decision(str, Enum):
     OUT_OF_SCOPE = "OUT_OF_SCOPE"
     ABORTED_CLEAN = "ABORTED_CLEAN"
     DUPLICATE = "DUPLICATE"
+    REVOKED_AT_ISSUER = "REVOKED_AT_ISSUER"  # unmanaged credential, verified live, revoked via its issuer
 
 
 # When an incident covers several secrets, the overall decision is the most
 # operationally significant one.
 _SEVERITY = [Decision.ABORTED_CLEAN, Decision.ROTATED_HELD, Decision.ROTATED_REVOKED,
-             Decision.OUT_OF_SCOPE, Decision.DUPLICATE, Decision.CLOSED_NOT_LIVE]
+             Decision.REVOKED_AT_ISSUER, Decision.OUT_OF_SCOPE, Decision.DUPLICATE, Decision.CLOSED_NOT_LIVE]
 
 
 class Denied(Exception):
@@ -131,6 +132,8 @@ class Orchestrator:
         echo: Callable[[str], None] | None = None,
         backoff: float = 0.2,
         ablation: str = "none",
+        issuers: list | None = None,
+        issuer_mode: str = "off",
     ):
         self.world = world
         self.model = model
@@ -138,6 +141,9 @@ class Orchestrator:
         self.echo = echo or (lambda s: None)
         self.backoff = backoff
         self.ablation = ablation
+        # Issuer adapters (GitHub). issuer_mode: off | verify | revoke. Outward-facing, so opt-in.
+        self.issuers = issuers or []
+        self.issuer_mode = issuer_mode if self.issuers else "off"
         self.probe = Probe(world.vault, world.third_party_live)
         self.registry = Registry(world.state / "incidents.json")
         self._fault_counts: dict[str, int] = {}
@@ -207,7 +213,8 @@ class Orchestrator:
             "max_observe": self.world.max_observe, "model": getattr(self.model, "name", "offline"),
             "ablation": self.ablation, "pid": os.getpid()}))
         self.scope = IncidentScope(inc, set(), set())
-        self.gate = Gate(self.scope, self.kill, egress_allowlist=set(), ablation=self.ablation)
+        egress = {i.host for i in self.issuers} if self.issuer_mode != "off" else set()
+        self.gate = Gate(self.scope, self.kill, egress_allowlist=egress, ablation=self.ablation)
 
         # INTAKE: deterministic candidate extraction, then redaction before any model sees it.
         cands = find_candidates(report_text)
@@ -256,6 +263,8 @@ class Orchestrator:
                     else:
                         live[pr.ref.path] = (c, pr.ref)
                         outcomes[c.fp] = SecretOutcome(c.fp, Decision.ABORTED_CLEAN, "live", pr.ref.path, pr.ref.version)
+                elif pr.liveness == Liveness.UNKNOWN and self._issuer_for(c.value):
+                    outcomes[c.fp] = self._handle_at_issuer(c, self._issuer_for(c.value))
                 elif pr.liveness == Liveness.THIRD_PARTY:
                     outcomes[c.fp] = SecretOutcome(c.fp, Decision.OUT_OF_SCOPE, pr.liveness.value,
                                                    notes=["live credential not managed by our vault; owner must rotate"])
@@ -310,6 +319,44 @@ class Orchestrator:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(result.to_json(), indent=2))
         return result
+
+    # ---- unmanaged credentials: verify / revoke with the issuer ---------------------
+    def _issuer_for(self, value: str):
+        if self.issuer_mode == "off":
+            return None
+        return next((i for i in self.issuers if i.matches(value)), None)
+
+    def _handle_at_issuer(self, c: Candidate, issuer) -> SecretOutcome:
+        args = {"fp": c.fp, "url": f"https://{issuer.host}/user"}
+        try:
+            status = self.call(f"{issuer.name}.verify", args, lambda: issuer.verify(c.value), retries=2)
+        except (Denied, ToolFailed) as e:
+            return SecretOutcome(c.fp, Decision.CLOSED_NOT_LIVE, "unknown",
+                                 notes=[f"UNVERIFIED: {issuer.name} check failed ({e}); owner must check and rotate"])
+        self._event("issuer", f"{c.fp}: {issuer.name} says {status}")
+        if status == "not_valid":
+            return SecretOutcome(c.fp, Decision.CLOSED_NOT_LIVE, "not_valid",
+                                 notes=[f"{issuer.name} reports this credential is not valid"])
+        if status != "live":
+            return SecretOutcome(c.fp, Decision.CLOSED_NOT_LIVE, "unknown",
+                                 notes=[f"UNVERIFIED: {issuer.name} returned {status}; owner must check and rotate"])
+        self.gate.verified_live.add(c.fp)
+        if self.issuer_mode != "revoke" or not issuer.can_revoke(c.value):
+            why = ("issuer revocation is not enabled (--github revoke)" if self.issuer_mode != "revoke"
+                   else f"{issuer.name} does not accept this token type for revocation")
+            return SecretOutcome(c.fp, Decision.OUT_OF_SCOPE, "live",
+                                 notes=[f"LIVE {issuer.name} credential, not managed by quietkey; {why}; owner must revoke it now"])
+        args = {"fp": c.fp, "url": f"https://{issuer.host}/credentials/revoke"}
+        try:
+            res = self.call(f"{issuer.name}.revoke", args, lambda: issuer.revoke([c.value]))
+        except (Denied, ToolFailed) as e:
+            return SecretOutcome(c.fp, Decision.OUT_OF_SCOPE, "live", notes=[f"LIVE; revocation not done ({e}); owner must revoke"])
+        if res != "accepted":
+            return SecretOutcome(c.fp, Decision.OUT_OF_SCOPE, "live", notes=[f"LIVE; {issuer.name} revocation returned {res}"])
+        self._event("revoke", f"{c.fp}: revoked via {issuer.name} credential revocation; {issuer.name} notifies the owner")
+        return SecretOutcome(c.fp, Decision.REVOKED_AT_ISSUER, "live",
+                             notes=[f"verified live, then revoked via {issuer.name}'s credential revocation API "
+                                    "(irreversible; the owner is notified by the issuer)"])
 
     # ---- rotation of one live secret -------------------------------------------
     def _rotate(self, path: str, old: SecretRef, cand: Candidate, outcome: SecretOutcome) -> SecretOutcome:

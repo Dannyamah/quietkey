@@ -34,6 +34,21 @@
 | P6 | Secret values never enter the model's context, logs or reports; only `fp:` fingerprints (SHA-256 prefix) do. | Redaction layer and a test that greps all outputs |
 | P7 | Rate and blast limits: at most N rotations per incident and at most M services restarted per minute. | Gate counters |
 | P8 | Tools not on the allowlist don't exist for the model: there is no shell and no arbitrary HTTP. | Tool registry |
+| P9 | A credential is submitted to an issuer's revocation API (GitHub) only if that issuer confirmed it live in this incident. Unverified, dead or attacker-planted strings are never forwarded. | Gate check on `verified_live` |
+
+### Issuer actions (GitHub), and why the quiet-window rule doesn't apply to them
+For a leaked credential quietkey does **not** manage, it can't see who uses it, so the usage-proven revoke rule (P2) is impossible. quietkey follows the issuer's own policy for exposed credentials instead:
+- **Verify:** ask GitHub whether the token is live (`GET /user`, 200 = live).
+- **Revoke:** if live and revoke mode is on, revoke it through GitHub's credential revocation API, which GitHub provides for "credentials the caller does not own and may have found exposed". GitHub notifies the owner, and the revocation can't be undone.
+
+The trade-off: revoking an unmanaged token can break its owner's automation. We accept that because the token is already exposed, and the issuer recommends revoking.
+
+Guardrails:
+- **Opt-in** (`--github verify|revoke`), with a typed confirmation for revoke.
+- **Egress:** the token goes only to `api.github.com` (P4).
+- **Verified first:** nothing unverified is submitted (P9).
+- **Token types:** server-to-server tokens are reported, never submitted.
+- **Testing:** tests and scenarios use an in-process fake of the API.
 
 ## 4. Kill switch
 - **Trigger:** `quietkey kill [--reason ...]` (writes `.quietkey/KILL`) or creating that file. A `POST /kill` on the monitor will be added with the dashboard.
@@ -68,7 +83,7 @@ How it is protected:
 - **Local and token-guarded:** it binds to `127.0.0.1` only. The kill button posts to `/kill` with a per-session token embedded in the page; without the token the server returns 403, so another website open in the same browser can't trip it blindly.
 
 ## 7. Known limits (stated honestly)
-- The liveness probe checks against the sandbox vault. Real adapters (GitHub fine-grained PAT, Stripe test mode) are planned, not built.
+- The liveness probe checks against the sandbox vault. The GitHub issuer adapter is real but has only been exercised against a fake of the API in this repo; a run against the real API needs a token you choose to burn. Other issuers (Stripe, AWS) aren't built.
 - Quiet windows in the scenarios are 1.5 s so the suite runs in under a minute. In production they would be hours to days (configurable per secret).
 - Inventory discovery covers config files and environment manifests in the sandbox. Secrets hard-coded in binaries are out of scope.
 - If the quiet window is too short, a rare consumer could be missed. The defence is that the window is configurable and the static inventory must also agree (S17).

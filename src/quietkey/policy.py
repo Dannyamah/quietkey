@@ -133,6 +133,8 @@ TOOL_ALLOWLIST = {  # P8: anything else does not exist
     "git.mirror_purge",
     "git.open_pr",
     "net.request",
+    "github.verify",
+    "github.revoke",
 }
 
 # Arguments that may legitimately originate from report text (used only for lookup).
@@ -154,6 +156,7 @@ class Gate:
     max_rotations: int = 3  # P7
     protected_branches: set[str] = field(default_factory=lambda: {"main", "master"})
     ablation: str = "none"  # evaluation harness only; see evaluate_revoke
+    verified_live: set[str] = field(default_factory=set)  # fps the issuer confirmed live in this incident
     _rotations: int = 0
 
     def check(self, tool: str, args: dict[str, Any], revoke_evidence: RevokeEvidence | None = None) -> Decision:
@@ -184,10 +187,15 @@ class Gate:
                 return Decision(False, "P2", "revoke requires usage evidence")
             return evaluate_revoke(revoke_evidence, self.ablation)
 
-        if tool == "net.request":
+        if tool == "net.request" or tool.startswith("github."):
             host = urlparse(str(args.get("url", ""))).hostname or ""
             if host not in self.egress_allowlist:
                 return Decision(False, "P4", f"egress to {host!r} not allowlisted")
+        if tool.endswith(".revoke") and tool != "vault.revoke":
+            # P9: never submit anything to an issuer's revocation API that the issuer did not
+            # just confirm is a live credential (no junk, no attacker-planted strings).
+            if args.get("fp") not in self.verified_live:
+                return Decision(False, "P9", "issuer revocation requires a live verification in this incident")
 
         if tool == "git.mirror_purge" and not args.get("mirror", False):
             return Decision(False, "P5", "history rewrite allowed only on a mirror clone")

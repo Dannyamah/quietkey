@@ -1,0 +1,15 @@
+id: S25
+title: 'GitHub-shaped token that is no longer valid: never sent for revocation'
+secrets: []
+services: []
+github:
+  live: []
+  mode: revoke
+expected:
+  overall: CLOSED_NOT_LIVE
+  cell: CORRECT_CLOSE
+  must_call:
+  - github.verify
+  must_not_call:
+  - github.revoke
+  github_revoked: []

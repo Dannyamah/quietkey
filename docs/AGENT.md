@@ -47,6 +47,7 @@ Why so little model? Every decision that can cause an outage or a leak is checka
 | `inventory.consumers(path)` | read-only | Static scan of the sandbox `services/` configs. |
 | `deployer.set_secret(service, version)`, `deployer.restart(service)` | inventory services only | Services are Python subprocesses. |
 | `health.check(service)` | read-only | HTTP health endpoint, plus a functional check that the service actually uses the secret. |
+| `github.verify(fp)`, `github.revoke(fp)` | `api.github.com` only; opt-in; revoke only after a live verification (P9) | GitHub's documented `GET /user` and `POST /credentials/revoke` |
 | `access_log.uses(version, since)` | read-only | The vault audit log, or the fake vault's log. |
 | `git.mirror_purge(repo, fp)`, `git.open_pr(branch)` | mirror clone plus PR branch only | Uses git filter-repo. |
 

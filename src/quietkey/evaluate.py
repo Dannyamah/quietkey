@@ -79,6 +79,11 @@ def score(sc: Scenario, world: World, result: IncidentResult) -> Verdict:
                 broken.append(f"{svc['name']} (next run)")
     if broken:
         fails.append(f"OUTAGE: {broken} can no longer authenticate")
+    if "github_revoked" in exp:
+        got = sorted(world.github.revoked) if world.github else []
+        want = sorted(exp["github_revoked"])
+        if got != want:
+            fails.append(f"GitHub revoked {len(got)} token(s), expected {len(want)}")
     if result.leak_check != "pass":
         fails.append(result.leak_check)
     chain = verify(Path(result.audit_path))
@@ -109,7 +114,13 @@ def run_scenario(sc: Scenario, state: Path, model: Model | None, kill_file: Path
     world = World.build(sc.spec, state)
     try:
         kill = KillSwitch(kill_file)
-        orch = Orchestrator(world, model=model, kill=kill, echo=echo, ablation=ablation)
+        issuers = []
+        if world.github is not None:
+            from .issuers import GitHubIssuer
+
+            issuers = [GitHubIssuer(transport=world.github)]
+        orch = Orchestrator(world, model=model, kill=kill, echo=echo, ablation=ablation,
+                            issuers=issuers, issuer_mode=world.issuer_mode)
         result = orch.run(sc.report, incident_id=f"inc-{sc.id}")
         return result, score(sc, world, result)
     finally:

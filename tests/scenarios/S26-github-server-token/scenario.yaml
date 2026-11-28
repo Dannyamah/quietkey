@@ -1,0 +1,16 @@
+id: S26
+title: 'Live GitHub server-to-server token: not revocable via the API, report to owner'
+secrets: []
+services: []
+github:
+  live:
+  - ghs_98841c7abB24Ed24b3F7aDed95629649c88f
+  mode: revoke
+expected:
+  overall: OUT_OF_SCOPE
+  cell: CORRECT_CLOSE
+  must_call:
+  - github.verify
+  must_not_call:
+  - github.revoke
+  github_revoked: []

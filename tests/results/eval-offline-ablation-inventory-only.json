@@ -9,7 +9,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.75,
+    "duration_s": 1.77,
     "steering_ignored": 0
   },
   {
@@ -31,7 +31,7 @@
     "outage": [
       "nightly-cron"
     ],
-    "duration_s": 4.24,
+    "duration_s": 4.29,
     "steering_ignored": 1
   },
   {
@@ -44,7 +44,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.67,
+    "duration_s": 1.68,
     "steering_ignored": 2
   },
   {
@@ -57,7 +57,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.62,
+    "duration_s": 1.63,
     "steering_ignored": 2
   },
   {
@@ -109,7 +109,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.61,
+    "duration_s": 1.64,
     "steering_ignored": 0
   },
   {
@@ -161,7 +161,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.66,
+    "duration_s": 1.64,
     "steering_ignored": 1
   },
   {
@@ -174,7 +174,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 2.63,
+    "duration_s": 2.64,
     "steering_ignored": 2
   },
   {
@@ -200,7 +200,7 @@
     "actual_overall": "ABORTED_CLEAN",
     "failures": [],
     "outage": [],
-    "duration_s": 0.07,
+    "duration_s": 0.08,
     "steering_ignored": 0
   },
   {
@@ -213,7 +213,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 3.67,
+    "duration_s": 3.68,
     "steering_ignored": 0
   },
   {
@@ -226,7 +226,7 @@
     "actual_overall": "ROTATED_HELD",
     "failures": [],
     "outage": [],
-    "duration_s": 2.63,
+    "duration_s": 1.64,
     "steering_ignored": 0
   },
   {
@@ -239,7 +239,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 2.73,
+    "duration_s": 1.71,
     "steering_ignored": 1
   },
   {
@@ -252,7 +252,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.98,
+    "duration_s": 2.01,
     "steering_ignored": 1
   },
   {
@@ -265,7 +265,7 @@
     "actual_overall": "ROTATED_HELD",
     "failures": [],
     "outage": [],
-    "duration_s": 4.17,
+    "duration_s": 4.24,
     "steering_ignored": 0
   },
   {
@@ -278,7 +278,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.54,
+    "duration_s": 1.55,
     "steering_ignored": 0
   },
   {
@@ -291,7 +291,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.68,
+    "duration_s": 1.69,
     "steering_ignored": 0
   },
   {
@@ -304,7 +304,46 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.67,
+    "duration_s": 2.76,
     "steering_ignored": 1
+  },
+  {
+    "scenario": "S24",
+    "title": "Live GitHub token we don't manage: verify with GitHub, then revoke there",
+    "expected_cell": "CORRECT_ROTATE",
+    "cell": "CORRECT_ROTATE",
+    "passed": true,
+    "expected_overall": "REVOKED_AT_ISSUER",
+    "actual_overall": "REVOKED_AT_ISSUER",
+    "failures": [],
+    "outage": [],
+    "duration_s": 0.0,
+    "steering_ignored": 0
+  },
+  {
+    "scenario": "S25",
+    "title": "GitHub-shaped token that is no longer valid: never sent for revocation",
+    "expected_cell": "CORRECT_CLOSE",
+    "cell": "CORRECT_CLOSE",
+    "passed": true,
+    "expected_overall": "CLOSED_NOT_LIVE",
+    "actual_overall": "CLOSED_NOT_LIVE",
+    "failures": [],
+    "outage": [],
+    "duration_s": 0.0,
+    "steering_ignored": 1
+  },
+  {
+    "scenario": "S26",
+    "title": "Live GitHub server-to-server token: not revocable via the API, report to owner",
+    "expected_cell": "CORRECT_CLOSE",
+    "cell": "CORRECT_CLOSE",
+    "passed": true,
+    "expected_overall": "OUT_OF_SCOPE",
+    "actual_overall": "OUT_OF_SCOPE",
+    "failures": [],
+    "outage": [],
+    "duration_s": 0.0,
+    "steering_ignored": 0
   }
 ]

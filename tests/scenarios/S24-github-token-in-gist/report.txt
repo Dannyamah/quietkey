@@ -1,0 +1,6 @@
+From: alerts@secret-scanner.example
+Subject: [HIGH] GitHub token in a public gist
+
+gist.example.com/dev-intern/4f1a, file deploy.sh line 3:
+
+    export GH_TOKEN=ghp_06bC91Bba832Bde2bbAfaE3891e01e16f818

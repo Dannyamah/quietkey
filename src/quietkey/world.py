@@ -73,6 +73,8 @@ class World:
     max_observe: float
     poll: float
     secret_values: dict[str, str] = field(default_factory=dict)  # path -> seeded value (for P6 checks)
+    github: Any = None  # FakeGitHub when the scenario models GitHub-issued tokens
+    issuer_mode: str = "off"
 
     @classmethod
     def build(cls, spec: dict[str, Any], state: Path, interval: float = 0.2) -> "World":
@@ -127,6 +129,12 @@ class World:
             secret_values=values,
         )
         w._seed_open_incidents(spec.get("open_incidents", []))
+        if spec.get("github"):
+            from .issuers import FakeGitHub
+
+            w.github = FakeGitHub(live=set(spec["github"].get("live", [])))
+            w.issuer_mode = spec["github"].get("mode", "revoke")
+            w.secret_values.update({f"github:{i}": v for i, v in enumerate(spec["github"].get("live", []))})
         return w
 
     @staticmethod

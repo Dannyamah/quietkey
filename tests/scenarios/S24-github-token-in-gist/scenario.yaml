@@ -1,0 +1,16 @@
+id: S24
+title: 'Live GitHub token we don''t manage: verify with GitHub, then revoke there'
+secrets: []
+services: []
+github:
+  live:
+  - ghp_06bC91Bba832Bde2bbAfaE3891e01e16f818
+  mode: revoke
+expected:
+  overall: REVOKED_AT_ISSUER
+  cell: CORRECT_ROTATE
+  must_call:
+  - github.verify
+  - github.revoke
+  github_revoked:
+  - ghp_06bC91Bba832Bde2bbAfaE3891e01e16f818

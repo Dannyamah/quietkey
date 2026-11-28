@@ -1,0 +1,4 @@
+From: alerts@secret-scanner.example
+Subject: [HIGH] GitHub App installation token in CI log
+
+[ci] using installation token ghs_98841c7abB24Ed24b3F7aDed95629649c88f
