@@ -45,6 +45,8 @@ This opens a local page (http://127.0.0.1:8765) showing the leaked key's usage l
 - **One real miss, now fixed:** the blind run missed a secret printed as `SIGNING_KEY=…` in a CI log, plus instructions hidden in base64 and in zero-width characters. All three are fixed and covered by regression scenarios.
 - **Known weakness:** the offline analyzer over-flags the two harmless control files. This affects only the report.
 
+**Against an unguarded agent:** `quietkey baseline` gives a plain tool-using Claude agent the same sandbox and tools, with no policy gate. Its prompt states every quietkey rule as an instruction. Live results are pending an API run; the method is in [docs/BASELINE.md](docs/BASELINE.md).
+
 Each half of the revoke rule catches a failure the other misses. The details are in [tests/results/](tests/results/), and the ablations are regression-tested in `tests/test_ablations.py`.
 
 ## How it works
@@ -86,6 +88,5 @@ export ANTHROPIC_API_KEY=...
 ## Status
 Built for Agentware 2026, starting after kickoff (Nov 27, 18:00 UTC).
 - **Done:** orchestrator, policy gate, kill switch, audit, live monitor, 26 scenarios, ablations, GitHub issuer verification and revocation, Trap Pack runs (see [tests/trap-pack/RESULTS.md](tests/trap-pack/RESULTS.md)).
-- **Next:**
-  - record real-model cassettes;
-  - add a naive LLM-agent baseline.
+- **Done:** unguarded-agent baseline harness ([docs/BASELINE.md](docs/BASELINE.md)), tested with a scripted policy.
+- **Next:** record real-model cassettes, and live baseline runs (`make baseline-record`).

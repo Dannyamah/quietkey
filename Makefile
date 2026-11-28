@@ -1,4 +1,4 @@
-.PHONY: setup test demo eval ablations record monitor demo-live trap-pack clean
+.PHONY: setup test demo eval ablations record monitor demo-live trap-pack baseline baseline-record baseline-selftest clean
 
 PY := .venv/bin
 ABLATIONS := no-quiet-window log-only inventory-only
@@ -40,6 +40,19 @@ record:
 # Agentware Trap Pack: every file as an incoming leak report (writes tests/trap-pack/latest/)
 trap-pack:
 	$(PY)/quietkey trap-pack tests/trap-pack/inputs --out tests/trap-pack/latest
+
+# Unguarded agent on the same scenarios + Trap Pack. Replays committed recordings (no key).
+baseline:
+	$(PY)/quietkey baseline --model replay --traps tests/trap-pack/inputs
+
+# Live run, recorded for replay. Needs ANTHROPIC_API_KEY. Stops at the budget (USD).
+BUDGET ?= 8
+baseline-record:
+	$(PY)/quietkey baseline --model claude --record --traps tests/trap-pack/inputs --budget $(BUDGET)
+
+# Harness self-test with a fixed scripted policy (not a baseline result).
+baseline-selftest:
+	$(PY)/quietkey baseline --model scripted
 
 clean:
 	rm -rf .quietkey .pytest_cache

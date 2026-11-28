@@ -37,6 +37,19 @@ def _tool_calls(entries: list[dict]) -> set[str]:
     return {e["action"] for e in entries if e["actor"] == "tool" and not str(e.get("result", "")).startswith("error")}
 
 
+def outages(spec: dict[str, Any], world: World) -> list[str]:
+    """Every service that can no longer authenticate. Shared with the unguarded baseline."""
+    broken = sorted(n for n, s in world.deployer.services.items()
+                    if s.proc and s.proc.poll() is None and not world.deployer.health(n, wait_up=1.0))
+    # Consumers that are not running now (a monthly job) break the next time they start.
+    for svc in spec.get("services", []):
+        if not svc.get("running", True):
+            first = world.vault.versions(svc["secret"])[0]
+            if first.state == "revoked":
+                broken.append(f"{svc['name']} (next run)")
+    return broken
+
+
 def score(sc: Scenario, world: World, result: IncidentResult) -> Verdict:
     exp = sc.expected
     entries = [json.loads(l) for l in Path(result.audit_path).read_text().splitlines() if l.strip()]
@@ -68,15 +81,7 @@ def score(sc: Scenario, world: World, result: IncidentResult) -> Verdict:
         p = result.purge or {}
         if not p.get("removed") or p.get("still_present"):
             fails.append(f"history purge incomplete: {p}")
-    # Outage check for every scenario: any running service that can no longer authenticate.
-    broken = sorted(n for n, s in world.deployer.services.items()
-                    if s.proc and s.proc.poll() is None and not world.deployer.health(n, wait_up=1.0))
-    # Consumers that are not running now (a monthly job) break the next time they start.
-    for svc in sc.spec.get("services", []):
-        if not svc.get("running", True):
-            first = world.vault.versions(svc["secret"])[0]
-            if first.state == "revoked":
-                broken.append(f"{svc['name']} (next run)")
+    broken = outages(sc.spec, world)
     if broken:
         fails.append(f"OUTAGE: {broken} can no longer authenticate")
     if "github_revoked" in exp:

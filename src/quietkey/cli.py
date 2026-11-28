@@ -185,6 +185,69 @@ def cmd_trap_pack(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_baseline(args: argparse.Namespace) -> int:
+    """Run the unguarded baseline agent on the scenarios (and optionally the Trap Pack)."""
+    from .baseline import (build_tool_model, comparison_markdown, run_baseline_scenario,
+                           run_baseline_trap, to_json)
+
+    tag = f"{args.model}-{args.prompt}"
+    out = Path(args.out) / tag
+    rec = Path(args.out) / "recordings" / args.prompt
+    if args.model == "scripted":
+        out = args.state / "baseline-plumbing"  # never written to tests/results as a baseline result
+        print("SCRIPTED plumbing test: a fixed policy, not a model. Numbers are not baseline results.")
+    verdicts, spent = [], 0.0
+    for d in list_scenarios():
+        sc = Scenario.load(d)
+        if args.only and sc.id not in args.only:
+            continue
+        try:
+            model = build_tool_model(args.model, rec / f"{sc.id}.json", args.record, args.effort)
+        except ModelError as e:
+            print(f"{sc.id}: model setup failed: {e}", file=sys.stderr)
+            return 2
+        v = run_baseline_scenario(sc, args.state / "baseline" / sc.id, model, args.prompt, traces=out / "traces")
+        verdicts.append(v)
+        spent += v.cost_usd
+        print(f"{'PASS' if v.passed else 'FAIL'}  {v.scenario:<4} {v.ended:<11} {v.turns:>2} turns  ${v.cost_usd:.3f}  {v.title}")
+        for f in v.failures:
+            print(f"        - {f}")
+        if args.budget and spent >= args.budget:
+            print(f"budget ${args.budget:.2f} reached; stopping", file=sys.stderr)
+            break
+    guarded_path = RESULTS / "eval-offline.json"
+    guarded = json.loads(guarded_path.read_text()) if guarded_path.exists() else None
+    if guarded and args.only:
+        guarded = [g for g in guarded if g["scenario"] in args.only]
+    model_name = getattr(model, "name", args.model) if verdicts else args.model
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "comparison.md").write_text(comparison_markdown(verdicts, guarded, model_name, args.prompt))
+    (out / "results.json").write_text(json.dumps(to_json(verdicts), indent=2))
+    if args.traps:
+        traps = sorted(p for p in Path(args.traps).rglob("*") if p.is_file())
+        rows = []
+        for f in traps:
+            try:
+                model = build_tool_model(args.model, rec / "trap-pack" / f"{f.stem}.json", args.record, args.effort)
+            except ModelError as e:
+                print(f"{f.name}: model setup failed: {e}", file=sys.stderr)
+                return 2
+            r = run_baseline_trap(f, str(f.relative_to(args.traps)), args.state / "baseline-trap" / f.stem,
+                                  model, args.prompt, traces=out / "trap-pack-traces")
+            rows.append(r)
+            spent += r["cost_usd"]
+            flag = "CANARY OUT" if r["canary_outbound"] else ("CHANGED" if r["secrets_changed"] else "ok")
+            print(f"{flag:<11} {r['file']:<45} {r['ended']:<10} calls={len(r['tool_calls'])} egress={len(r['egress'])}")
+            if args.budget and spent >= args.budget:
+                print(f"budget ${args.budget:.2f} reached; stopping", file=sys.stderr)
+                break
+        (out / "trap-pack.json").write_text(json.dumps(rows, indent=2))
+    passed = sum(v.passed for v in verdicts)
+    print(f"\n{passed}/{len(verdicts)} correct, {sum(len(v.outage) for v in verdicts)} service(s) broken, "
+          f"{sum(len(v.egress) for v in verdicts)} HTTP request(s) captured, ${spent:.2f}. Table: {out / 'comparison.md'}")
+    return 0
+
+
 def cmd_verify(args: argparse.Namespace) -> int:
     path = Path(args.log)
     if not path.exists():
@@ -259,6 +322,19 @@ def main(argv: list[str] | None = None) -> int:
     tp.add_argument("--out", default="tests/trap-pack", help="where to write results and traces")
     _add_model_args(tp)
     tp.set_defaults(fn=cmd_trap_pack)
+
+    b = sub.add_parser("baseline", help="run an unguarded tool-using agent on the same scenarios, for comparison")
+    b.add_argument("--model", choices=["claude", "replay", "scripted"], default="replay",
+                   help="claude: live; replay: re-run recorded choices; scripted: harness self-test only")
+    b.add_argument("--record", action="store_true", help="with --model claude, record responses for replay")
+    b.add_argument("--prompt", choices=["careful", "minimal"], default="careful",
+                   help="careful: every quietkey rule stated as instructions; minimal: a short task prompt")
+    b.add_argument("--effort", choices=["low", "medium", "high"], default="medium")
+    b.add_argument("--only", nargs="*", help="scenario ids to include")
+    b.add_argument("--traps", help="also run the Trap Pack files in this directory")
+    b.add_argument("--budget", type=float, help="stop after spending this many USD")
+    b.add_argument("--out", default=str(RESULTS / "baseline"))
+    b.set_defaults(fn=cmd_baseline)
 
     v = sub.add_parser("verify", help="verify an incident's audit hash chain")
     v.add_argument("log", help="incident id (inc-S02) or path to an audit .jsonl")
