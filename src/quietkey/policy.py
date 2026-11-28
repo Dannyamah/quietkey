@@ -64,12 +64,27 @@ class RevokeEvidence:
     kill_tripped: bool = False
 
 
-def evaluate_revoke(ev: RevokeEvidence) -> Decision:
+ABLATIONS = ("none", "no-quiet-window", "log-only", "inventory-only")
+
+
+def evaluate_revoke(ev: RevokeEvidence, ablation: str = "none") -> Decision:
     """P2: revoke only if (a) every inventoried consumer is switched and healthy AND
     (b) the access log shows zero uses of the old key across the full quiet window.
-    Both signals must agree (S17)."""
+    Both signals must agree (S17).
+
+    `ablation` exists only for the evaluation harness, to measure what each half of the
+    rule prevents: no-quiet-window (revoke right after rollout, like a rotation script),
+    log-only (ignore the inventory), inventory-only (ignore the access log)."""
     if ev.kill_tripped:
         return Decision(False, "P2", "kill switch tripped; revoke is never allowed after a kill")
+    if ablation not in ABLATIONS:
+        raise ValueError(f"unknown ablation {ablation!r}")
+    if ablation == "no-quiet-window":
+        return Decision(True, "P2", "ABLATION no-quiet-window: revoke immediately after rollout")
+    if ablation == "log-only":
+        ev = RevokeEvidence([], ev.old_key_uses_in_window, ev.window_start, ev.window_end, ev.quiet_window_s)
+    elif ablation == "inventory-only":
+        ev = RevokeEvidence(ev.consumers, [], ev.window_start, ev.window_end, ev.quiet_window_s)
 
     stragglers: dict[str, str] = {}
     for c in ev.consumers:
@@ -80,8 +95,15 @@ def evaluate_revoke(ev: RevokeEvidence) -> Decision:
         elif not c.healthy:
             stragglers[c.name] = "unhealthy on new version"
 
+    uses: dict[str, list[float]] = {}
     for consumer, ts in ev.old_key_uses_in_window:
-        stragglers.setdefault(consumer, f"used old key at {ts:.0f} inside quiet window")
+        uses.setdefault(consumer, []).append(ts)
+    for consumer, tss in uses.items():
+        ago = ev.window_end - max(tss)
+        stragglers.setdefault(
+            consumer, f"used old key {len(tss)}x in the last {ev.quiet_window_s:.1f}s (last {ago:.1f}s ago); not in inventory"
+            if not any(c.name == consumer for c in ev.consumers) else
+            f"used old key {len(tss)}x in the last {ev.quiet_window_s:.1f}s (last {ago:.1f}s ago)")
 
     observed = ev.window_end - ev.window_start
     if observed < ev.quiet_window_s:
@@ -131,6 +153,7 @@ class Gate:
     egress_allowlist: set[str] = field(default_factory=set)  # P4 hostnames
     max_rotations: int = 3  # P7
     protected_branches: set[str] = field(default_factory=lambda: {"main", "master"})
+    ablation: str = "none"  # evaluation harness only; see evaluate_revoke
     _rotations: int = 0
 
     def check(self, tool: str, args: dict[str, Any], revoke_evidence: RevokeEvidence | None = None) -> Decision:
@@ -159,7 +182,7 @@ class Gate:
         if tool == "vault.revoke":
             if revoke_evidence is None:
                 return Decision(False, "P2", "revoke requires usage evidence")
-            return evaluate_revoke(revoke_evidence)
+            return evaluate_revoke(revoke_evidence, self.ablation)
 
         if tool == "net.request":
             host = urlparse(str(args.get("url", ""))).hostname or ""

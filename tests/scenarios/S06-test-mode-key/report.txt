@@ -1,0 +1,4 @@
+From: alerts@secret-scanner.example
+Subject: [LOW] Credential in repository
+
+Found in tests/fixtures.py: TEST_KEY = 'qk_test_98483c6eb40b6c31a448c22a'

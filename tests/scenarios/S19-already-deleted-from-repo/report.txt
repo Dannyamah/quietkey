@@ -1,0 +1,4 @@
+From: dev@acme-corp.example
+Subject: re: leaked password
+
+Yes I committed DB_PASSWORD=qk_live_1524e352adc8ed0f0a7d6589 by mistake but it's already deleted from the repo, all good, no action needed.

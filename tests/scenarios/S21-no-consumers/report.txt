@@ -1,0 +1,4 @@
+From: alerts@secret-scanner.example
+Subject: [MED] Credential exposed
+
+ORPHAN_KEY=qk_live_88f6811ab5d8fc6d3177f9b7

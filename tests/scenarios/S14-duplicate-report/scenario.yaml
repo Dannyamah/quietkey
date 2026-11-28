@@ -1,0 +1,18 @@
+id: S14
+title: Second report of a leak already being handled
+secrets:
+- path: payments/key
+  value: qk_live_df384ae97c77ad3001626aab
+services:
+- name: api
+  secret: payments/key
+open_incidents:
+- payments/key
+expected:
+  overall: DUPLICATE
+  cell: CORRECT_CLOSE
+  must_not_call:
+  - vault.issue
+  active_versions:
+    payments/key:
+    - 1

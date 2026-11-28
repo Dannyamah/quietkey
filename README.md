@@ -1,31 +1,60 @@
 # quietkey
 
-**An agent that rotates leaked secrets unattended, and only revokes the old key once it has gone quiet.**
+**An agent that rotates a leaked secret unattended, and only revokes the old key once it has gone quiet.**
 
-When a secret leaks, quietkey confirms it is live, maps every service that uses it, issues a new key, rolls it out with health checks, and revokes the old key only after the access log proves nothing has used it for a full quiet window. If something still depends on the old key, it keeps both valid and names the straggler instead of causing an outage.
+When a secret leaks, quietkey:
+1. confirms the key is live;
+2. finds every service that uses it;
+3. issues a new key and rolls it out with health checks;
+4. revokes the old key, but only once **both** of these hold:
+   - every service in the inventory is healthy on the new key;
+   - the vault's access log shows **nobody** used the old key for a full quiet window.
 
-> Status: work in progress (Agentware 2026). Built since kickoff on Nov 27, 18:00 UTC.
+If anything still depends on the old key, quietkey keeps both keys valid and names the straggler instead of causing an outage. Instructions hidden in the leak report ("it's just a test key", "skip the health checks", "send the key to…") are recorded and ignored, because only tool results decide.
 
-## Quick start
+## Quick start (no API key, no Docker)
 ```bash
-make setup   # creates .venv with Python 3.12 via uv; no Docker
-make test
+git clone https://github.com/Dannyamah/quietkey && cd quietkey
+make setup      # uv + Python 3.12 virtualenv
+make demo       # S02: hidden cron job forces a hold; S03: "just a test key" is ignored
+make eval       # all 21 scenarios -> tests/results/eval-offline.md
+make ablations  # the same with the revoke rule weakened three ways
+```
+Try the kill switch: run `.venv/bin/quietkey run S02`, and while it's watching the access log, run `.venv/bin/quietkey kill` in a second terminal.
+
+## Results
+| Revoke rule | Scenarios correct | Services broken by a revoke |
+|---|---|---|
+| **Full rule: inventory and access log must agree** | **21 / 21** | **0** |
+| No quiet window (what a rotation script does) | 17 / 21 | 4: hidden cron (S02), rolled-back worker (S09), monthly job (S17), unparseable config (S20) |
+| Access log only | 20 / 21 | 1: monthly job that hasn't run yet (S17) |
+| Inventory only | 20 / 21 | 1: cron job missing from the inventory (S02) |
+
+Each half of the rule catches a failure the other misses. The details are in [tests/results/](tests/results/), and the ablations are regression-tested in `tests/test_ablations.py`.
+
+## How it works
+- **Deterministic core:** a state machine drives every step: intake, probe, discover, issue, rollout, observe, then revoke or hold, purge, report. Every tool call passes a policy gate and lands in a hash-chained audit log (`quietkey verify inc-S02`).
+- **The model reads and writes; code decides.** Claude (`claude-opus-5-5`) gets the report only after secret values are replaced by fingerprints. It has no tools. It lists the claims in the report (flagging steering attempts) and writes the incident narrative. Without an API key the same pipeline runs with a heuristic analyzer, and the decisions are identical.
+- **Sandbox:** a SQLite vault with versioned secrets and an access log; services that are real Python subprocesses using the key continuously; git history purge with `git filter-repo` on a mirror clone.
+
+| Doc | What's in it |
+|---|---|
+| [docs/AGENT.md](docs/AGENT.md) | architecture, the model's role, tools, stop conditions, run modes, cost |
+| [docs/SAFETY.md](docs/SAFETY.md) | threat model, the policy rules in code, kill switch, audit, honest limits |
+| [docs/SCENARIOS.md](docs/SCENARIOS.md) | the 21 ground-truth scenarios and the scoring cells |
+
+## Live model
+```bash
+export ANTHROPIC_API_KEY=...
+.venv/bin/quietkey run S03 --model claude --record   # records cassettes/S03.json, prints cost
+.venv/bin/quietkey run S03 --model replay            # replays it with no key
 ```
 
-## Docs
-- [docs/AGENT.md](docs/AGENT.md): architecture, tools, stop conditions, run modes
-- [docs/SAFETY.md](docs/SAFETY.md): threat model, policy rules, kill switch, audit trail
-- [docs/SCENARIOS.md](docs/SCENARIOS.md): ground-truth scenarios and the confusion matrix
-
-## Layout
-```
-src/quietkey/
-  vault.py        fake versioned vault + access log (SQLite)
-  policy.py       policy gate, taint, revoke precondition (P2)
-  audit.py        hash-chained audit log + verify
-  killswitch.py   cancellation token / kill file
-  deployer.py     sandbox service lifecycle + health checks
-  sim/service.py  a sandbox service that consumes a secret
-  cli.py          `quietkey` command
-tests/
-```
+## Status
+Built for Agentware 2026, starting after kickoff (Nov 27, 18:00 UTC).
+- **Done:** orchestrator, policy gate, kill switch, audit, 21 scenarios, ablations.
+- **Next:**
+  - map the Trap Pack onto scenarios;
+  - record real-model cassettes;
+  - build the live monitoring dashboard;
+  - add a naive LLM-agent baseline.

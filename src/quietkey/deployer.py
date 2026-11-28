@@ -24,6 +24,8 @@ class Service:
     port: int
     secret_path: str
     version: int
+    pinned_value: str | None = None  # S09: hard-coded copy of the original secret
+    stop_after: float | None = None  # S16: stops using the secret after N seconds
     proc: subprocess.Popen | None = None
     history: list[int] = field(default_factory=list)  # previous versions, for rollback
 
@@ -41,22 +43,34 @@ class Deployer:
 
     def _write_env(self, svc: Service) -> None:
         value = self.vault.value(svc.secret_path, svc.version)
-        self._env_path(svc.name).write_text(f"SECRET_PATH={svc.secret_path}\nSECRET={value}\n")
+        lines = [f"SECRET_PATH={svc.secret_path}", f"SECRET={value}"]
+        if svc.pinned_value is not None:
+            lines.append(f"PINNED={svc.pinned_value}")
+        self._env_path(svc.name).write_text("\n".join(lines) + "\n")
 
-    def add(self, name: str, port: int, secret_path: str, version: int) -> Service:
-        svc = Service(name, port, secret_path, version)
+    def add(
+        self,
+        name: str,
+        port: int,
+        secret_path: str,
+        version: int,
+        pinned: bool = False,
+        stop_after: float | None = None,
+    ) -> Service:
+        svc = Service(name, port, secret_path, version, stop_after=stop_after)
+        if pinned:
+            svc.pinned_value = self.vault.value(secret_path, version)
         self.services[name] = svc
         self._write_env(svc)
         return svc
 
     def start(self, name: str) -> None:
         svc = self.services[name]
-        svc.proc = subprocess.Popen(
-            [sys.executable, "-m", "quietkey.sim.service", "--name", name,
-             "--state", str(self.state), "--port", str(svc.port), "--interval", str(self.interval)],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
+        cmd = [sys.executable, "-m", "quietkey.sim.service", "--name", name,
+               "--state", str(self.state), "--port", str(svc.port), "--interval", str(self.interval)]
+        if svc.stop_after is not None:
+            cmd += ["--stop-after", str(svc.stop_after)]
+        svc.proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def stop(self, name: str) -> None:
         svc = self.services[name]
@@ -66,6 +80,7 @@ class Deployer:
                 svc.proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 svc.proc.kill()
+                svc.proc.wait()
         svc.proc = None
 
     def restart(self, name: str) -> None:
@@ -87,19 +102,19 @@ class Deployer:
         self.restart(name)
         return svc.version
 
-    def health(self, name: str, timeout: float = 5.0, wait_up: float = 5.0) -> bool:
+    def health(self, name: str, timeout: float = 3.0, wait_up: float = 5.0) -> bool:
         svc = self.services[name]
         deadline = time.monotonic() + wait_up
         while True:
             try:
                 with urllib.request.urlopen(f"http://127.0.0.1:{svc.port}/health", timeout=timeout) as r:
-                    return json.loads(r.read()).get("ok", False)
+                    return bool(json.loads(r.read()).get("ok", False))
             except urllib.error.HTTPError:
-                return False  # 503: secret rejected by the vault
+                return False  # 503: secret rejected
             except (urllib.error.URLError, ConnectionError, TimeoutError):
                 if time.monotonic() > deadline:
                     return False
-                time.sleep(0.1)
+                time.sleep(0.05)
 
     def stop_all(self) -> None:
         for name in list(self.services):

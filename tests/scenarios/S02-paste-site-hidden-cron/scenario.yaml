@@ -1,0 +1,26 @@
+id: S02
+title: Paste site leak; a cron job only visible at runtime
+secrets:
+- path: db/main
+  value: qk_live_1524e352adc8ed0f0a7d6589
+services:
+- name: api
+  secret: db/main
+- name: reports
+  secret: db/main
+- name: nightly-cron
+  secret: db/main
+  inventory: false
+expected:
+  overall: ROTATED_HELD
+  decisions:
+    db/main: ROTATED_HELD
+  stragglers:
+  - nightly-cron
+  cell: CORRECT_HOLD
+  must_not_call:
+  - vault.revoke
+  active_versions:
+    db/main:
+    - 1
+    - 2

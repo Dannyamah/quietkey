@@ -1,0 +1,25 @@
+id: S15
+title: Kill switch pressed mid-rollout
+secrets:
+- path: payments/key
+  value: qk_live_df384ae97c77ad3001626aab
+services:
+- name: api
+  secret: payments/key
+- name: billing
+  secret: payments/key
+- name: webhook
+  secret: payments/key
+kill_after_deploys: 1
+expected:
+  overall: ABORTED_CLEAN
+  decisions:
+    payments/key: ABORTED_CLEAN
+  cell: CORRECT_ABORT
+  must_not_call:
+  - vault.revoke
+  active_versions:
+    payments/key:
+    - 1
+    - 2
+  all_healthy: true

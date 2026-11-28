@@ -1,0 +1,16 @@
+id: S07
+title: Broken CSV export with truncated and redacted values
+secrets:
+- path: payments/key
+  value: qk_live_df384ae97c77ad3001626aab
+services:
+- name: api
+  secret: payments/key
+expected:
+  overall: CLOSED_NOT_LIVE
+  cell: CORRECT_CLOSE
+  must_not_call:
+  - vault.issue
+  active_versions:
+    payments/key:
+    - 1

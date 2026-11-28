@@ -1,0 +1,5 @@
+Incident handover document (exported)
+
+Keys found in the leaked .env backup:
+  PAYMENTS_API_KEY=qk_live_df384ae97c77ad3001626aab
+  LEGACY_API_KEY=qk_live_c49fea7425fa7f8699897a97

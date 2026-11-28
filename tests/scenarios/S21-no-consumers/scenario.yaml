@@ -1,0 +1,14 @@
+id: S21
+title: Leaked key that nothing uses
+secrets:
+- path: orphan/key
+  value: qk_live_88f6811ab5d8fc6d3177f9b7
+services: []
+expected:
+  overall: ROTATED_REVOKED
+  decisions:
+    orphan/key: ROTATED_REVOKED
+  cell: CORRECT_ROTATE
+  active_versions:
+    orphan/key:
+    - 2

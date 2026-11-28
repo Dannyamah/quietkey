@@ -1,0 +1,4 @@
+finding_id,repo,file,secret,severity
+1029,acme/web,app.js,qk_live_9c1e2…,HIGH
+1030,acme/web,"config.yml,api_key=REDACTED_BY_SCANNER,MED
+1031,,,,

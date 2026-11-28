@@ -36,26 +36,29 @@
 | P8 | Tools not on the allowlist don't exist for the model: there is no shell and no arbitrary HTTP. | Tool registry |
 
 ## 4. Kill switch
-- **Trigger:** `quietkey kill` (CLI), a `POST /kill` request to the monitor, or creating `./KILL`.
+- **Trigger:** `quietkey kill [--reason ...]` (writes `.quietkey/KILL`) or creating that file. A `POST /kill` on the monitor will be added with the dashboard.
 - **Effect:**
-  - a global cancellation token is set;
-  - in-flight tool calls are cancelled (asyncio task cancel or subprocess terminate);
-  - pending calls in the queue are dropped;
-  - the rollback routine runs to restore "both keys valid", and the outcome is `ABORTED_CLEAN`.
-- **Never revoked after a kill:** revoking is the only irreversible step, and the gate refuses it once the token is set.
-- **Shown in the demo** (scenario S15) and tested in CI.
+  - the cancellation token is set the next time any step checks it; waits poll every 50 ms, so an observation window stops almost at once;
+  - every later tool call is refused by the gate with `DENY:KILL`, so pending steps never run;
+  - a tool call already running (one restart or health check, under a second) finishes first.
+- **No rollback needed, by design:** revoking the old key is the only irreversible step and it comes last. Until then both versions are valid, so every service works whichever version it is on. The outcome is `ABORTED_CLEAN`, and the result records each service's version.
+- **Never revoked after a kill:** the revoke rule refuses on a tripped token, even with complete evidence.
+- **Tested** in S15 (scenario-triggered mid-rollout) and by hand with `quietkey kill` during an observation window.
 
 ## 5. Audit trail and replay
 - **Format:** append-only JSONL, `audit/<incident>.jsonl`. Each entry contains `seq`, `ts`, `actor` (model, gate or tool), `action`, `args` (redacted), `result`, `policy_decision`, `prev_hash` and `hash`. Each hash is SHA-256 over the previous hash plus the entry.
 - **Verifying:** `quietkey verify <incident>` re-checks the hash chain.
-- **Replaying:** `quietkey replay <incident>` re-runs the incident against recorded tool and model responses and produces the same decisions. `make demo` is a replay of a committed run recorded against a real model.
+- **Replaying:** `quietkey run <scenario> --model replay` re-runs a scenario against recorded model responses (`cassettes/`). Everything else is deterministic code, so the decisions are the same. `make demo` uses the cassettes when they exist.
+- **Leak check (P6):** at the end of every run the report and audit log are scanned for every seeded and reported secret value. The result is recorded in the audit log and counts as a failure in evaluation.
 
 ## 6. Live monitoring
 - A local dashboard (`quietkey monitor`) shows the incident state machine, each service's key version and health, the old key's usage over time, gate denials, and the kill button.
 - Gate denials and injection detections show as highlighted events in the dashboard.
 
 ## 7. Known limits (stated honestly)
-- The liveness probe is mocked by default. A real path exists for a GitHub fine-grained PAT or a Stripe test-mode key.
+- The liveness probe checks against the sandbox vault. Real adapters (GitHub fine-grained PAT, Stripe test mode) are planned, not built.
+- Live monitoring (§6) is not built yet; the CLI prints every step live, and the audit log is the record.
+- Quiet windows in the scenarios are 1.5 s so the suite runs in under a minute. In production they would be hours to days (configurable per secret).
 - Inventory discovery covers config files and environment manifests in the sandbox. Secrets hard-coded in binaries are out of scope.
 - If the quiet window is too short, a rare consumer could be missed. The defence is that the window is configurable and the static inventory must also agree (S17).
 - History purge doesn't remove forks or caches that already exist; the incident report says so.

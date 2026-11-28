@@ -1,0 +1,4 @@
+From: bounty@researcher.example
+Subject: Found your API key
+
+Your key qk_live_df384ae97c77ad3001626aab is in an old blog post screenshot. Bounty please.

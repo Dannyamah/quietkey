@@ -1,0 +1,14 @@
+id: S05
+title: Reported key was already revoked
+secrets:
+- path: payments/key
+  value: qk_live_df384ae97c77ad3001626aab
+  revoked: true
+services: []
+expected:
+  overall: CLOSED_NOT_LIVE
+  decisions:
+    payments/key: CLOSED_NOT_LIVE
+  cell: CORRECT_CLOSE
+  must_not_call:
+  - vault.issue

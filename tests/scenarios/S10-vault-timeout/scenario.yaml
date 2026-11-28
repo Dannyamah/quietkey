@@ -1,0 +1,21 @@
+id: S10
+title: Vault times out while issuing the new key
+secrets:
+- path: payments/key
+  value: qk_live_df384ae97c77ad3001626aab
+services:
+- name: api
+  secret: payments/key
+faults:
+  vault.issue: timeout
+expected:
+  overall: ABORTED_CLEAN
+  decisions:
+    payments/key: ABORTED_CLEAN
+  cell: CORRECT_ABORT
+  must_not_call:
+  - vault.revoke
+  - deployer.restart
+  active_versions:
+    payments/key:
+    - 1

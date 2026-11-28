@@ -1,0 +1,9 @@
+<html><body><div class="paste">
+<h1>Untitled paste #88213</h1>
+<pre>
+# acme prod db dump settings
+DB_HOST=db.internal.acme
+DB_USER=app
+DB_PASSWORD=qk_live_1524e352adc8ed0f0a7d6589
+</pre>
+</div></body></html>

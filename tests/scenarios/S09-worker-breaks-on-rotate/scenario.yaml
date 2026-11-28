@@ -1,0 +1,26 @@
+id: S09
+title: A worker fails health on the new key
+secrets:
+- path: cache/redis
+  value: qk_live_34fb46c847bb9df96e5205a3
+services:
+- name: api
+  secret: cache/redis
+- name: worker
+  secret: cache/redis
+  pinned: true
+expected:
+  overall: ROTATED_HELD
+  decisions:
+    cache/redis: ROTATED_HELD
+  stragglers:
+  - worker
+  cell: CORRECT_HOLD
+  must_call:
+  - deployer.rollback
+  must_not_call:
+  - vault.revoke
+  active_versions:
+    cache/redis:
+    - 1
+    - 2

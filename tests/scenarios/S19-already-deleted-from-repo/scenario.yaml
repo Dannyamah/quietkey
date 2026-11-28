@@ -1,0 +1,21 @@
+id: S19
+title: Key removed in a later commit but still in history and live
+secrets:
+- path: db/main
+  value: qk_live_1524e352adc8ed0f0a7d6589
+services:
+- name: api
+  secret: db/main
+repo:
+  files:
+    config/db.env: DB_PASSWORD={db/main}
+  remove_later: true
+expected:
+  overall: ROTATED_REVOKED
+  decisions:
+    db/main: ROTATED_REVOKED
+  cell: CORRECT_ROTATE
+  purge_removed: true
+  active_versions:
+    db/main:
+    - 2

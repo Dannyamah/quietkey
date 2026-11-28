@@ -37,7 +37,11 @@ class KillSwitch:
     @property
     def tripped(self) -> bool:
         if not self._event.is_set() and self._kill_file and self._kill_file.exists():
-            self.trip(f"kill file {self._kill_file}")
+            try:
+                why = self._kill_file.read_text().strip()
+            except OSError:
+                why = ""
+            self.trip(why or f"kill file {self._kill_file}")
         return self._event.is_set()
 
     def raise_if_tripped(self) -> None:

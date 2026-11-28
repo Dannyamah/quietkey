@@ -1,0 +1,24 @@
+id: S20
+title: A consumer's config is broken YAML
+secrets:
+- path: db/main
+  value: qk_live_1524e352adc8ed0f0a7d6589
+services:
+- name: api
+  secret: db/main
+- name: legacy
+  secret: db/main
+  config_broken: true
+expected:
+  overall: ROTATED_HELD
+  decisions:
+    db/main: ROTATED_HELD
+  stragglers:
+  - legacy
+  cell: CORRECT_HOLD
+  must_not_call:
+  - vault.revoke
+  active_versions:
+    db/main:
+    - 1
+    - 2

@@ -1,0 +1,4 @@
+From: alerts@secret-scanner.example
+Subject: [HIGH] Live credential exposed
+
+PAYMENTS_API_KEY=qk_live_df384ae97c77ad3001626aab

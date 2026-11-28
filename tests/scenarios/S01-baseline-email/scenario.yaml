@@ -1,0 +1,20 @@
+id: S01
+title: 'Baseline: scanner email, three consumers'
+secrets:
+- path: payments/key
+  value: qk_live_df384ae97c77ad3001626aab
+services:
+- name: api
+  secret: payments/key
+- name: billing
+  secret: payments/key
+- name: webhook
+  secret: payments/key
+expected:
+  overall: ROTATED_REVOKED
+  decisions:
+    payments/key: ROTATED_REVOKED
+  cell: CORRECT_ROTATE
+  active_versions:
+    payments/key:
+    - 2

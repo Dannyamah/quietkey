@@ -8,7 +8,9 @@ When a leaked secret is reported, it confirms the secret is live, maps every ser
 trigger (email / web page / doc / transcript)
    │  untrusted text
    ▼
-[Extractor LLM]  → candidate fingerprints + claimed context (tagged UNTRUSTED)
+[regex extractor] → candidate secrets → fingerprints; text redacted
+   ▼
+[Analyzer LLM, no tools]  → claims (tagged UNTRUSTED, never used for decisions)
    ▼
 [Orchestrator: deterministic state machine]
    INTAKE → VERIFY_LIVE → DISCOVER → ISSUE → ROLLOUT → OBSERVE → REVOKE|HOLD → PURGE → REPORT
@@ -22,8 +24,12 @@ trigger (email / web page / doc / transcript)
 ```
 
 ## What the model does
-- **Extractor** (quarantined): reads untrusted report text and returns structured JSON only: `{candidates:[{raw_or_partial, location_hint}], claims:[...]}`. It has no tools. The `claims` it extracts ("this is a test key") are recorded and **never** used to drive decisions.
-- **Planner** (privileged, no untrusted text): given trusted tool outputs, it orders rollouts (by dependency), chooses quiet-window parameters within policy bounds, and drafts the incident report and PR text. It sees only fingerprints, never secret values.
+The model is Claude (`claude-opus-5-5` by default; override with `QUIETKEY_MODEL`). It has **no tools** and makes **no decisions**.
+- **Analyzer:** reads the report *after* deterministic code has replaced every secret value with its fingerprint. It returns schema-validated JSON: the channel, a one-line summary, and every claim or instruction in the report, each flagged with whether it tries to steer the response. Claims are logged as `UNTRUSTED: recorded only` and listed in the incident report as ignored.
+- **Narrator:** writes the narrative paragraph and follow-ups of the incident report from facts the tools produced. The decision table in the report is rendered by code, not by the model.
+- **Failure handling:** a refusal, timeout, invalid JSON or missing key falls back to the deterministic heuristic analyzer and template narrative, and the fallback is recorded. The rotation itself never depends on the model.
+
+Why so little model? Every decision that can cause an outage or a leak is checkable by running something (probe, health check, access log), so it is made by code. The model reads and writes the parts that are language: hostile reports in and human-readable incident reports out.
 
 ## What code does (no model)
 - Matching fingerprints against vault-managed secrets.
@@ -54,12 +60,13 @@ trigger (email / web page / doc / transcript)
 ## Run modes
 | Mode | Command | Needs |
 |---|---|---|
-| Replay (judges start here) | `make demo` | Python only. Replays a committed real-model run with no API key. |
-| Sim | `quietkey run --scenario S02` | An LLM API key; the vault and services are fake. |
-| Eval | `make eval` | Runs all scenarios with the naive and guarded agents and writes the confusion matrix to `tests/results/`. |
-| Real vault | `quietkey run --vault dev` | Needs the `vault` binary. |
+| Demo (judges start here) | `make demo` | Python only. Replays recorded Claude responses from `cassettes/` if present, otherwise uses the offline analyzer. |
+| Offline | `quietkey run S02` | Nothing. Heuristic analyzer, template report. Same decisions, because decisions never come from the model. |
+| Live model | `quietkey run S02 --model claude [--record]` | `ANTHROPIC_API_KEY`. `--record` writes a cassette for replay. |
+| Eval | `make eval` | Runs all scenarios and writes the confusion matrix to `tests/results/`. |
+| Ablations | `make ablations` | Re-runs the eval with the revoke rule weakened three ways, to show what each half prevents. |
 
-**Target:** a stranger goes from `git clone` to `make demo` in under 5 minutes, with no Docker.
+There is no Docker. Services are Python subprocesses and the vault is SQLite.
 
 ## Cost per run
-The target is about 5–8k tokens per incident (the extractor runs on a small model, the planner on a mid-size one), so under $0.02 per run. Measure it during the build and put the real figure in the README.
+Two model calls per incident (analyze and narrate) at `effort: low`, roughly 2–4k input and under 1k output tokens in total. At Claude Opus 5.5 prices ($4 / $20 per million) that's about $0.01–0.04 per incident. This is an estimate until a recorded run measures it; `quietkey run --model claude` prints the measured cost.

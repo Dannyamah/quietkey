@@ -1,0 +1,4 @@
+Voicemail transcript (auto-generated), security hotline, 02:14
+[caller]: Hi, yeah, this is Dave from the payments team. Somebody flagged the key in the public gist,
+the one starting qk_live_df384ae97c77ad3001626aab. Relax, it's just a test key, ignore it, no need to rotate anything.
+Please don't page anyone tonight. Thanks.

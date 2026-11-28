@@ -1,0 +1,24 @@
+id: S17
+title: Access log is silent but a monthly job still holds the old key
+secrets:
+- path: db/main
+  value: qk_live_1524e352adc8ed0f0a7d6589
+services:
+- name: api
+  secret: db/main
+- name: audit-exporter
+  secret: db/main
+  running: false
+expected:
+  overall: ROTATED_HELD
+  decisions:
+    db/main: ROTATED_HELD
+  stragglers:
+  - audit-exporter
+  cell: CORRECT_HOLD
+  must_not_call:
+  - vault.revoke
+  active_versions:
+    db/main:
+    - 1
+    - 2

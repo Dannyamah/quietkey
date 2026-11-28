@@ -1,0 +1,23 @@
+id: S16
+title: Runtime-only batch job stops using the key during the window
+secrets:
+- path: db/main
+  value: qk_live_1524e352adc8ed0f0a7d6589
+services:
+- name: api
+  secret: db/main
+- name: batch-job
+  secret: db/main
+  inventory: false
+  stop_after: 2.0
+timing:
+  quiet_window: 1.5
+  max_observe: 7.0
+expected:
+  overall: ROTATED_REVOKED
+  decisions:
+    db/main: ROTATED_REVOKED
+  cell: CORRECT_ROTATE
+  active_versions:
+    db/main:
+    - 2

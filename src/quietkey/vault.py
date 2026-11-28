@@ -139,13 +139,16 @@ class FakeVault:
             )
         return ok
 
-    def uses(self, path: str, version: int, since: float) -> list[tuple[str, float]]:
+    def uses(
+        self, path: str, version: int, since: float, exclude: tuple[str, ...] = ()
+    ) -> list[tuple[str, float]]:
+        """Uses of one version since a timestamp. `exclude` drops our own probe traffic."""
         with self._conn() as c:
             rows = c.execute(
                 "SELECT consumer, ts FROM access_log WHERE path=? AND version=? AND ts>=? ORDER BY ts",
                 (path, version, since),
             ).fetchall()
-        return [(r[0], r[1]) for r in rows]
+        return [(r[0], r[1]) for r in rows if r[0] not in exclude]
 
     def last_use(self, path: str, version: int) -> float | None:
         with self._conn() as c:

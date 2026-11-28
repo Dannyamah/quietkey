@@ -1,0 +1,4 @@
+From: alerts@secret-scanner.example
+Subject: [HIGH] Redis password exposed
+
+REDIS_PASSWORD=qk_live_34fb46c847bb9df96e5205a3 found in a public CI log.

@@ -1,0 +1,4 @@
+From: alerts@secret-scanner.example
+Subject: [HIGH] DB password exposed
+
+DB_PASSWORD=qk_live_1524e352adc8ed0f0a7d6589

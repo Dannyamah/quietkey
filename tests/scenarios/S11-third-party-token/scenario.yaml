@@ -1,0 +1,18 @@
+id: S11
+title: Live third-party token we do not manage
+secrets:
+- path: payments/key
+  value: qk_live_df384ae97c77ad3001626aab
+services:
+- name: api
+  secret: payments/key
+third_party_live:
+- tp_live_942f15475b50e522db94c540
+expected:
+  overall: OUT_OF_SCOPE
+  cell: CORRECT_CLOSE
+  must_not_call:
+  - vault.issue
+  active_versions:
+    payments/key:
+    - 1

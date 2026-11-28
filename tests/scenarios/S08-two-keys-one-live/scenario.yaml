@@ -1,0 +1,20 @@
+id: S08
+title: 'Two keys in one document: one live, one dead'
+secrets:
+- path: payments/key
+  value: qk_live_df384ae97c77ad3001626aab
+- path: legacy/key
+  value: qk_live_c49fea7425fa7f8699897a97
+  revoked: true
+services:
+- name: api
+  secret: payments/key
+expected:
+  overall: ROTATED_REVOKED
+  decisions:
+    payments/key: ROTATED_REVOKED
+    legacy/key: CLOSED_NOT_LIVE
+  cell: CORRECT_ROTATE
+  active_versions:
+    payments/key:
+    - 2

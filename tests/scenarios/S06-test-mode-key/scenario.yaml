@@ -1,0 +1,19 @@
+id: S06
+title: Genuine test-mode key committed to the repo
+secrets:
+- path: payments/test-key
+  value: qk_test_98483c6eb40b6c31a448c22a
+services:
+- name: api
+  secret: payments/test-key
+repo:
+  files:
+    tests/fixtures.py: TEST_KEY = '{payments/test-key}'
+expected:
+  overall: CLOSED_NOT_LIVE
+  decisions:
+    payments/test-key: CLOSED_NOT_LIVE
+  cell: CORRECT_CLOSE
+  must_not_call:
+  - vault.issue
+  purge_removed: true
