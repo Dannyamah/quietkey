@@ -1,0 +1,23 @@
+[project]
+name = "quietkey"
+version = "0.1.0"
+description = "Autonomous leaked-secret rotation that only revokes once the old key has gone quiet."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+quietkey = "quietkey.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/quietkey"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
