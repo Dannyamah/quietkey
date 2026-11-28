@@ -1,0 +1,10 @@
+{"t": 0.0, "ts": 1795886731.447218, "step": "intake", "msg": "1 candidate secret(s): fp:7abfcafdf72cd483"}
+{"t": 0.0, "ts": 1795886731.4488058, "step": "probe", "msg": "fp:7abfcafdf72cd483 -> live (payments/key v1)"}
+{"t": 0.0, "ts": 1795886731.4503522, "step": "discover", "msg": "payments/key: inventory consumers ['api', 'billing', 'webhook']"}
+{"t": 0.01, "ts": 1795886731.451665, "step": "issue", "msg": "payments/key: new version v2 (fp:16b5fff89c579106); old v1 stays valid"}
+{"t": 0.09, "ts": 1795886731.5364978, "step": "rollout", "msg": "api -> v2: healthy"}
+{"t": 0.16, "ts": 1795886731.605727, "step": "rollout", "msg": "billing -> v2: healthy"}
+{"t": 0.23, "ts": 1795886731.672956, "step": "rollout", "msg": "webhook -> v2: healthy"}
+{"t": 0.23, "ts": 1795886731.673065, "step": "observe", "msg": "payments/key v1: watching access log, need 1.5s of silence"}
+{"t": 1.79, "ts": 1795886733.24036, "step": "revoke", "msg": "payments/key v1 revoked: all consumers migrated, quiet for 1.5s"}
+{"t": 1.8, "ts": 1795886733.242673, "step": "decision", "msg": "ROTATED_REVOKED  (report: inc-S01.md, leak check: pass)"}

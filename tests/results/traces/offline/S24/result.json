@@ -1,0 +1,34 @@
+{
+  "incident_id": "inc-S24",
+  "overall": "REVOKED_AT_ISSUER",
+  "outcomes": [
+    {
+      "fp": "fp:9c2a0444f4818b03",
+      "decision": "REVOKED_AT_ISSUER",
+      "liveness": "live",
+      "path": null,
+      "old_version": null,
+      "new_version": null,
+      "stragglers": {},
+      "consumers": {},
+      "notes": [
+        "verified live, then revoked via github's credential revocation API (irreversible; the owner is notified by the issuer)"
+      ]
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "heuristic analysis (no model)",
+    "claims": [],
+    "source": "heuristic",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 0.0,
+  "model": "offline",
+  "model_calls": 0,
+  "cost_usd": 0.0,
+  "leak_check": "pass"
+}

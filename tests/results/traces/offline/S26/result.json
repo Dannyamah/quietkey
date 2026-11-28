@@ -1,0 +1,34 @@
+{
+  "incident_id": "inc-S26",
+  "overall": "OUT_OF_SCOPE",
+  "outcomes": [
+    {
+      "fp": "fp:fc5f017a4760424a",
+      "decision": "OUT_OF_SCOPE",
+      "liveness": "live",
+      "path": null,
+      "old_version": null,
+      "new_version": null,
+      "stragglers": {},
+      "consumers": {},
+      "notes": [
+        "LIVE github credential, not managed by quietkey; github does not accept this token type for revocation; owner must revoke it now"
+      ]
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "heuristic analysis (no model)",
+    "claims": [],
+    "source": "heuristic",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 0.01,
+  "model": "offline",
+  "model_calls": 0,
+  "cost_usd": 0.0,
+  "leak_check": "pass"
+}

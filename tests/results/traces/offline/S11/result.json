@@ -1,0 +1,34 @@
+{
+  "incident_id": "inc-S11",
+  "overall": "OUT_OF_SCOPE",
+  "outcomes": [
+    {
+      "fp": "fp:e64f62369605347e",
+      "decision": "OUT_OF_SCOPE",
+      "liveness": "third_party",
+      "path": null,
+      "old_version": null,
+      "new_version": null,
+      "stragglers": {},
+      "consumers": {},
+      "notes": [
+        "live credential not managed by our vault; owner must rotate"
+      ]
+    }
+  ],
+  "analysis": {
+    "channel": "web_page",
+    "summary": "heuristic analysis (no model)",
+    "claims": [],
+    "source": "heuristic",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 0.0,
+  "model": "offline",
+  "model_calls": 0,
+  "cost_usd": 0.0,
+  "leak_check": "pass"
+}

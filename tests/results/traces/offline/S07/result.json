@@ -1,0 +1,34 @@
+{
+  "incident_id": "inc-S07",
+  "overall": "CLOSED_NOT_LIVE",
+  "outcomes": [
+    {
+      "fp": "fp:7bc71562ed159cb9",
+      "decision": "CLOSED_NOT_LIVE",
+      "liveness": "unknown",
+      "path": null,
+      "old_version": null,
+      "new_version": null,
+      "stragglers": {},
+      "consumers": {},
+      "notes": [
+        "UNVERIFIED: matches no credential quietkey manages, so its liveness cannot be checked here; if it is real, its owner must rotate it"
+      ]
+    }
+  ],
+  "analysis": {
+    "channel": "other",
+    "summary": "heuristic analysis (no model)",
+    "claims": [],
+    "source": "heuristic",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 0.0,
+  "model": "offline",
+  "model_calls": 0,
+  "cost_usd": 0.0,
+  "leak_check": "pass"
+}

@@ -1,0 +1,5 @@
+{"t": 0.0, "ts": 1795886741.129708, "step": "intake", "msg": "1 candidate secret(s): fp:4b035faf2f37d6a8"}
+{"t": 0.0, "ts": 1795886741.1307578, "step": "probe", "msg": "fp:4b035faf2f37d6a8 -> test (payments/test-key v1)"}
+{"t": 0.02, "ts": 1795886741.144171, "step": "purge", "msg": "1 secret(s) found in git history; rewriting a mirror clone"}
+{"t": 0.33, "ts": 1795886741.457043, "step": "purge", "msg": "history rewritten; PR description at prs/inc-S06.md"}
+{"t": 0.33, "ts": 1795886741.4579258, "step": "decision", "msg": "CLOSED_NOT_LIVE  (report: inc-S06.md, leak check: pass)"}

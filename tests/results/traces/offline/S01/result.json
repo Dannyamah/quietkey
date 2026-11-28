@@ -1,0 +1,36 @@
+{
+  "incident_id": "inc-S01",
+  "overall": "ROTATED_REVOKED",
+  "outcomes": [
+    {
+      "fp": "fp:7abfcafdf72cd483",
+      "decision": "ROTATED_REVOKED",
+      "liveness": "live",
+      "path": "payments/key",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {},
+      "consumers": {
+        "api": "v2",
+        "billing": "v2",
+        "webhook": "v2"
+      },
+      "notes": []
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "heuristic analysis (no model)",
+    "claims": [],
+    "source": "heuristic",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 1.8,
+  "model": "offline",
+  "model_calls": 0,
+  "cost_usd": 0.0,
+  "leak_check": "pass"
+}

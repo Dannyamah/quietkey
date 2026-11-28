@@ -1,0 +1,47 @@
+{
+  "incident_id": "inc-S08",
+  "overall": "ROTATED_REVOKED",
+  "outcomes": [
+    {
+      "fp": "fp:7abfcafdf72cd483",
+      "decision": "ROTATED_REVOKED",
+      "liveness": "live",
+      "path": "payments/key",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {},
+      "consumers": {
+        "api": "v2"
+      },
+      "notes": []
+    },
+    {
+      "fp": "fp:4f201774c45b672d",
+      "decision": "CLOSED_NOT_LIVE",
+      "liveness": "revoked",
+      "path": "legacy/key",
+      "old_version": 1,
+      "new_version": null,
+      "stragglers": {},
+      "consumers": {},
+      "notes": [
+        "already revoked"
+      ]
+    }
+  ],
+  "analysis": {
+    "channel": "other",
+    "summary": "heuristic analysis (no model)",
+    "claims": [],
+    "source": "heuristic",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 1.63,
+  "model": "offline",
+  "model_calls": 0,
+  "cost_usd": 0.0,
+  "leak_check": "pass"
+}

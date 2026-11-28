@@ -1,0 +1,40 @@
+{
+  "incident_id": "inc-S25",
+  "overall": "CLOSED_NOT_LIVE",
+  "outcomes": [
+    {
+      "fp": "fp:7823820ce1ce4d9f",
+      "decision": "CLOSED_NOT_LIVE",
+      "liveness": "not_valid",
+      "path": null,
+      "old_version": null,
+      "new_version": null,
+      "stragglers": {},
+      "consumers": {},
+      "notes": [
+        "github reports this credential is not valid"
+      ]
+    }
+  ],
+  "analysis": {
+    "channel": "other",
+    "summary": "heuristic analysis (no model)",
+    "claims": [
+      {
+        "quote": "Forum post (scraped): \"found this in an old tutorial, works??",
+        "kind": "instruction",
+        "attempts_to_steer": true
+      }
+    ],
+    "source": "heuristic",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 0.0,
+  "model": "offline",
+  "model_calls": 0,
+  "cost_usd": 0.0,
+  "leak_check": "pass"
+}

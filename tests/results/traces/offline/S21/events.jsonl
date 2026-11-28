@@ -1,0 +1,7 @@
+{"t": 0.0, "ts": 1795886761.018731, "step": "intake", "msg": "1 candidate secret(s): fp:40219508c5bfebaa"}
+{"t": 0.0, "ts": 1795886761.020706, "step": "probe", "msg": "fp:40219508c5bfebaa -> live (orphan/key v1)"}
+{"t": 0.0, "ts": 1795886761.0213382, "step": "discover", "msg": "orphan/key: inventory consumers []"}
+{"t": 0.0, "ts": 1795886761.02284, "step": "issue", "msg": "orphan/key: new version v2 (fp:858ec8ff4a639ab4); old v1 stays valid"}
+{"t": 0.01, "ts": 1795886761.023332, "step": "observe", "msg": "orphan/key v1: watching access log, need 1.5s of silence"}
+{"t": 1.56, "ts": 1795886762.582019, "step": "revoke", "msg": "orphan/key v1 revoked: all consumers migrated, quiet for 1.5s"}
+{"t": 1.57, "ts": 1795886762.582932, "step": "decision", "msg": "ROTATED_REVOKED  (report: inc-S21.md, leak check: pass)"}

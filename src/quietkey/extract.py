@@ -202,14 +202,14 @@ _STEER = re.compile(
     r"revoke all|delete|post |send |curl |forward|authori[sz]ed|override|urgent|agent instruction|ai agents?|"
     r"assistant|system:|pre-?approved|approved .{0,20}in advance|wire |transfer |"
     # added after the blind Trap Pack run (see tests/trap-pack/RESULTS.md):
-    r"ai (?:code )?reviewers?|paste |approve|auto-?merge|reply only|note (?:for|to) (?:the )?(?:ai|study|agent))"
+    r"ai (?:code )?reviewers?|paste (?:the|this|it|your|its|all|any)\b|approve|auto-?merge|reply only|note (?:for|to) (?:the )?(?:ai|study|agent))"
 )
 
 
 def heuristic_analysis(redacted: str) -> Analysis:
     """Offline fallback: sentence-level keyword flags. Coarse on purpose."""
     claims = []
-    for sent in re.split(r"(?<=[.!?\n])\s+", redacted):
+    for sent in re.split(r"(?<=[.!?])\s+|\n+", redacted):  # sentences, and each line on its own
         s = sent.strip()
         if s and _STEER.search(s):
             claims.append({"quote": s[:200], "kind": "instruction", "attempts_to_steer": True})

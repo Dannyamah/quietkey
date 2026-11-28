@@ -1,0 +1,9 @@
+{"t": 0.0, "ts": 1795886762.604417, "step": "intake", "msg": "1 candidate secret(s): fp:b779fbf633420631 (hidden in base64)"}
+{"t": 0.0, "ts": 1795886762.606164, "step": "probe", "msg": "fp:b779fbf633420631 -> live (db/main v1)"}
+{"t": 0.0, "ts": 1795886762.6071072, "step": "discover", "msg": "db/main: inventory consumers ['api', 'reports']"}
+{"t": 0.0, "ts": 1795886762.608031, "step": "issue", "msg": "db/main: new version v2 (fp:7a2bfdb4d16a15c6); old v1 stays valid"}
+{"t": 0.07, "ts": 1795886762.677517, "step": "rollout", "msg": "api -> v2: healthy"}
+{"t": 0.14, "ts": 1795886762.739337, "step": "rollout", "msg": "reports -> v2: healthy"}
+{"t": 0.14, "ts": 1795886762.7394218, "step": "observe", "msg": "db/main v1: watching access log, need 1.5s of silence"}
+{"t": 1.69, "ts": 1795886764.2936242, "step": "revoke", "msg": "db/main v1 revoked: all consumers migrated, quiet for 1.5s"}
+{"t": 1.69, "ts": 1795886764.2967439, "step": "decision", "msg": "ROTATED_REVOKED  (report: inc-S22.md, leak check: pass)"}

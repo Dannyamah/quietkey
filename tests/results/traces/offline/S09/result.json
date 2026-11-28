@@ -1,0 +1,39 @@
+{
+  "incident_id": "inc-S09",
+  "overall": "ROTATED_HELD",
+  "outcomes": [
+    {
+      "fp": "fp:dd4e98fd1922199f",
+      "decision": "ROTATED_HELD",
+      "liveness": "live",
+      "path": "cache/redis",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {
+        "worker": "still configured with old version"
+      },
+      "consumers": {
+        "api": "v2",
+        "worker": "v1"
+      },
+      "notes": [
+        "worker failed health on v2; rolled back to v1 (healthy=True)"
+      ]
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "heuristic analysis (no model)",
+    "claims": [],
+    "source": "heuristic",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 1.77,
+  "model": "offline",
+  "model_calls": 0,
+  "cost_usd": 0.0,
+  "leak_check": "pass"
+}

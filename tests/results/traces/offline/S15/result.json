@@ -1,0 +1,38 @@
+{
+  "incident_id": "inc-S15",
+  "overall": "ABORTED_CLEAN",
+  "outcomes": [
+    {
+      "fp": "fp:7abfcafdf72cd483",
+      "decision": "ABORTED_CLEAN",
+      "liveness": "live",
+      "path": "payments/key",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {},
+      "consumers": {
+        "api": "v2",
+        "billing": "v1",
+        "webhook": "v1"
+      },
+      "notes": [
+        "aborted by kill switch: operator pressed kill after 1 deploy(s) (scenario)"
+      ]
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "heuristic analysis (no model)",
+    "claims": [],
+    "source": "heuristic",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 0.07,
+  "model": "offline",
+  "model_calls": 0,
+  "cost_usd": 0.0,
+  "leak_check": "pass"
+}

@@ -104,6 +104,29 @@ def cmd_monitor(args: argparse.Namespace) -> int:
     return 0
 
 
+def _save_trace(sc: Scenario, result, dest: Path) -> None:
+    """Commit-ready copy of one run: audit log, step events, report, result. Refuses to
+    write if any seeded secret value appears in them (they never should: SAFETY P6)."""
+    import shutil
+
+    run_dir = Path(result.audit_path).parents[1]
+    files = {"audit.jsonl": Path(result.audit_path), "events.jsonl": run_dir / "events.jsonl",
+             "report.md": Path(result.report_path), "result.json": run_dir / "results" / f"{result.incident_id}.json"}
+    values = [s["value"] for s in sc.spec.get("secrets", [])] + list((sc.spec.get("github") or {}).get("live", []))
+    for name, src in files.items():
+        text = src.read_text() if src.exists() else ""
+        if any(v in text for v in values):
+            print(f"        ! not saving trace: secret value in {name}", file=sys.stderr)
+            return
+    dest.mkdir(parents=True, exist_ok=True)
+    for name, src in files.items():
+        if src.exists():
+            shutil.copyfile(src, dest / name)
+    res = json.loads((dest / "result.json").read_text())  # local absolute paths -> names in this folder
+    res["report_path"], res["audit_path"] = "report.md", "audit.jsonl"
+    (dest / "result.json").write_text(json.dumps(res, indent=2))
+
+
 def cmd_eval(args: argparse.Namespace) -> int:
     from .evaluate import matrix_markdown, run_scenario, to_json
 
@@ -117,8 +140,10 @@ def cmd_eval(args: argparse.Namespace) -> int:
         except ModelError as e:
             print(f"{sc.id}: model setup failed: {e}", file=sys.stderr)
             return 2
-        _, v = run_scenario(sc, args.state / "runs" / sc.id, model, None, ablation=args.ablation)
+        result, v = run_scenario(sc, args.state / "runs" / sc.id, model, None, ablation=args.ablation)
         verdicts.append(v)
+        if args.ablation == "none":
+            _save_trace(sc, result, RESULTS / "traces" / args.model / sc.id)
         print(f"{'PASS' if v.passed else 'FAIL'}  {v.scenario:<4} {v.cell:<17} {v.duration_s:5.1f}s  {v.title}")
         for f in v.failures:
             print(f"        - {f}")

@@ -472,11 +472,12 @@ class Orchestrator:
                 "future exposure only. Forks and caches made before the rewrite are not affected.\n"
                 "A maintainer must force-push the rewritten mirror; quietkey never force-pushes (SAFETY P5).\n"
             )
-            return str(pr_path)
+            return str(pr_path.relative_to(self.world.state))
 
         self.call("git.open_pr", {"branch": branch}, open_pr)
         self._event("purge", f"history rewritten; PR description at prs/{pr_path.name}")
-        return {"removed": res.removed, "still_present": res.still_present, "pr": str(pr_path), "branch": branch}
+        return {"removed": res.removed, "still_present": res.still_present,
+                "pr": str(pr_path.relative_to(self.world.state)), "branch": branch}
 
     @staticmethod
     def _leak_check(paths: list[Path], values: list[str]) -> str:

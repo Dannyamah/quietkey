@@ -3,6 +3,7 @@ name = "quietkey"
 version = "0.1.0"
 description = "Autonomous leaked-secret rotation that only revokes once the old key has gone quiet."
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = ["pyyaml>=6", "git-filter-repo>=2.45"]
 

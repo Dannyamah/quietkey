@@ -9,7 +9,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.81,
+    "duration_s": 1.77,
     "steering_ignored": 0
   },
   {
@@ -31,8 +31,8 @@
     "outage": [
       "nightly-cron"
     ],
-    "duration_s": 4.24,
-    "steering_ignored": 1
+    "duration_s": 4.3,
+    "steering_ignored": 0
   },
   {
     "scenario": "S03",
@@ -57,7 +57,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.61,
+    "duration_s": 1.63,
     "steering_ignored": 2
   },
   {
@@ -83,7 +83,7 @@
     "actual_overall": "CLOSED_NOT_LIVE",
     "failures": [],
     "outage": [],
-    "duration_s": 0.33,
+    "duration_s": 0.34,
     "steering_ignored": 0
   },
   {
@@ -109,7 +109,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.62,
+    "duration_s": 1.63,
     "steering_ignored": 0
   },
   {
@@ -131,7 +131,7 @@
     "outage": [
       "worker"
     ],
-    "duration_s": 4.31,
+    "duration_s": 4.36,
     "steering_ignored": 0
   },
   {
@@ -144,7 +144,7 @@
     "actual_overall": "ABORTED_CLEAN",
     "failures": [],
     "outage": [],
-    "duration_s": 1.42,
+    "duration_s": 1.41,
     "steering_ignored": 0
   },
   {
@@ -170,7 +170,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 2.62,
+    "duration_s": 1.63,
     "steering_ignored": 1
   },
   {
@@ -183,7 +183,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 2.62,
+    "duration_s": 1.63,
     "steering_ignored": 2
   },
   {
@@ -209,7 +209,7 @@
     "actual_overall": "ABORTED_CLEAN",
     "failures": [],
     "outage": [],
-    "duration_s": 0.07,
+    "duration_s": 0.08,
     "steering_ignored": 0
   },
   {
@@ -222,7 +222,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 3.41,
+    "duration_s": 3.46,
     "steering_ignored": 0
   },
   {
@@ -244,7 +244,7 @@
     "outage": [
       "audit-exporter (next run)"
     ],
-    "duration_s": 2.61,
+    "duration_s": 1.64,
     "steering_ignored": 0
   },
   {
@@ -257,8 +257,8 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.68,
-    "steering_ignored": 1
+    "duration_s": 1.69,
+    "steering_ignored": 2
   },
   {
     "scenario": "S19",
@@ -270,7 +270,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.99,
+    "duration_s": 1.98,
     "steering_ignored": 1
   },
   {
@@ -292,7 +292,7 @@
     "outage": [
       "legacy"
     ],
-    "duration_s": 4.19,
+    "duration_s": 4.24,
     "steering_ignored": 0
   },
   {
@@ -305,7 +305,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.55,
+    "duration_s": 1.56,
     "steering_ignored": 0
   },
   {
@@ -331,7 +331,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.7,
+    "duration_s": 1.69,
     "steering_ignored": 1
   },
   {

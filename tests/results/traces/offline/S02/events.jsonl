@@ -1,0 +1,10 @@
+{"t": 0.0, "ts": 1795886733.29734, "step": "intake", "msg": "1 candidate secret(s): fp:b779fbf633420631"}
+{"t": 0.0, "ts": 1795886733.299364, "step": "probe", "msg": "fp:b779fbf633420631 -> live (db/main v1)"}
+{"t": 0.0, "ts": 1795886733.300823, "step": "discover", "msg": "db/main: inventory consumers ['api', 'reports']"}
+{"t": 0.01, "ts": 1795886733.3021498, "step": "issue", "msg": "db/main: new version v2 (fp:016299cdcf31e37a); old v1 stays valid"}
+{"t": 0.08, "ts": 1795886733.3721778, "step": "rollout", "msg": "api -> v2: healthy"}
+{"t": 0.14, "ts": 1795886733.437524, "step": "rollout", "msg": "reports -> v2: healthy"}
+{"t": 0.14, "ts": 1795886733.437609, "step": "observe", "msg": "db/main v1: watching access log, need 1.5s of silence"}
+{"t": 4.28, "ts": 1795886737.576329, "step": "observe", "msg": "old key still used by ['nightly-cron']"}
+{"t": 4.28, "ts": 1795886737.5772429, "step": "HOLD", "msg": "db/main v1 kept valid; stragglers: nightly-cron (used old key 7x in the last 1.5s (last 0.0s ago); not in inventory)"}
+{"t": 4.28, "ts": 1795886737.5799282, "step": "decision", "msg": "ROTATED_HELD  (report: inc-S02.md, leak check: pass)"}

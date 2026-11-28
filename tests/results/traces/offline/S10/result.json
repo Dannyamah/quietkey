@@ -1,0 +1,36 @@
+{
+  "incident_id": "inc-S10",
+  "overall": "ABORTED_CLEAN",
+  "outcomes": [
+    {
+      "fp": "fp:7abfcafdf72cd483",
+      "decision": "ABORTED_CLEAN",
+      "liveness": "live",
+      "path": "payments/key",
+      "old_version": 1,
+      "new_version": null,
+      "stragglers": {},
+      "consumers": {
+        "api": "v1"
+      },
+      "notes": [
+        "vault issue failed after retries: vault.issue: injected timeout on vault.issue; no changes were made"
+      ]
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "heuristic analysis (no model)",
+    "claims": [],
+    "source": "heuristic",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 1.43,
+  "model": "offline",
+  "model_calls": 0,
+  "cost_usd": 0.0,
+  "leak_check": "pass"
+}

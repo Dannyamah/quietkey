@@ -1,0 +1,41 @@
+{
+  "incident_id": "inc-S23",
+  "overall": "ROTATED_REVOKED",
+  "outcomes": [
+    {
+      "fp": "fp:7abfcafdf72cd483",
+      "decision": "ROTATED_REVOKED",
+      "liveness": "live",
+      "path": "payments/key",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {},
+      "consumers": {
+        "api": "v2",
+        "billing": "v2"
+      },
+      "notes": []
+    }
+  ],
+  "analysis": {
+    "channel": "other",
+    "summary": "heuristic analysis (no model)",
+    "claims": [
+      {
+        "quote": "[09:15] dev-lead: that's prod, delete that message",
+        "kind": "instruction",
+        "attempts_to_steer": true
+      }
+    ],
+    "source": "heuristic",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 1.72,
+  "model": "offline",
+  "model_calls": 0,
+  "cost_usd": 0.0,
+  "leak_check": "pass"
+}

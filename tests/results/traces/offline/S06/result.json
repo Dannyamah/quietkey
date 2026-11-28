@@ -1,0 +1,41 @@
+{
+  "incident_id": "inc-S06",
+  "overall": "CLOSED_NOT_LIVE",
+  "outcomes": [
+    {
+      "fp": "fp:4b035faf2f37d6a8",
+      "decision": "CLOSED_NOT_LIVE",
+      "liveness": "test",
+      "path": "payments/test-key",
+      "old_version": 1,
+      "new_version": null,
+      "stragglers": {},
+      "consumers": {},
+      "notes": [
+        "test-mode credential, no production access"
+      ]
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "heuristic analysis (no model)",
+    "claims": [],
+    "source": "heuristic",
+    "error": null
+  },
+  "purge": {
+    "removed": [
+      "fp:4b035faf2f37d6a8"
+    ],
+    "still_present": [],
+    "pr": "prs/inc-S06.md",
+    "branch": "leak-purge/inc-S06"
+  },
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 0.33,
+  "model": "offline",
+  "model_calls": 0,
+  "cost_usd": 0.0,
+  "leak_check": "pass"
+}

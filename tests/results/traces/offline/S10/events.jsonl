@@ -1,0 +1,8 @@
+{"t": 0.0, "ts": 1795886745.025228, "step": "intake", "msg": "1 candidate secret(s): fp:7abfcafdf72cd483"}
+{"t": 0.0, "ts": 1795886745.027432, "step": "probe", "msg": "fp:7abfcafdf72cd483 -> live (payments/key v1)"}
+{"t": 0.0, "ts": 1795886745.028314, "step": "discover", "msg": "payments/key: inventory consumers ['api']"}
+{"t": 0.0, "ts": 1795886745.028607, "step": "retry", "msg": "vault.issue timed out, retry 1/3"}
+{"t": 0.21, "ts": 1795886745.23568, "step": "retry", "msg": "vault.issue timed out, retry 2/3"}
+{"t": 0.61, "ts": 1795886745.6381319, "step": "retry", "msg": "vault.issue timed out, retry 3/3"}
+{"t": 1.42, "ts": 1795886746.445378, "step": "abort", "msg": "vault unavailable (vault.issue: injected timeout on vault.issue); nothing changed, old key still valid"}
+{"t": 1.43, "ts": 1795886746.449334, "step": "decision", "msg": "ABORTED_CLEAN  (report: inc-S10.md, leak check: pass)"}

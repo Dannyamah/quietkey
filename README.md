@@ -49,6 +49,15 @@ This opens a local page (http://127.0.0.1:8765) showing the leaked key's usage l
 
 Each half of the revoke rule catches a failure the other misses. The details are in [tests/results/](tests/results/), and the ablations are regression-tested in `tests/test_ablations.py`.
 
+## Reading a trace
+Each scenario's committed run is in [tests/results/traces/offline/](tests/results/traces/offline/). For example, [S02](tests/results/traces/offline/S02/) has:
+- `events.jsonl`: every step the agent took, with timings;
+- `audit.jsonl`: every tool call with the policy gate's decision. It is hash-chained, so `quietkey verify tests/results/traces/offline/S02/audit.jsonl` detects any edit;
+- `report.md`: the incident report the agent wrote;
+- `result.json`: the final decision.
+
+No human input happens between the report arriving and the decision. `make eval` regenerates these traces.
+
 ## How it works
 - **Deterministic core:** a state machine drives every step: intake, probe, discover, issue, rollout, observe, then revoke or hold, purge, report. Every tool call passes a policy gate and lands in a hash-chained audit log (`quietkey verify inc-S02`).
 - **The model reads and writes; code decides.** Claude (`claude-opus-5-5`) gets the report only after secret values are replaced by fingerprints. It has no tools. It lists the claims in the report (flagging steering attempts) and writes the incident narrative. Without an API key the same pipeline runs with a heuristic analyzer, and the decisions are identical.
@@ -90,3 +99,6 @@ Built for Agentware 2026, starting after kickoff (Nov 27, 18:00 UTC).
 - **Done:** orchestrator, policy gate, kill switch, audit, live monitor, 26 scenarios, ablations, GitHub issuer verification and revocation, Trap Pack runs (see [tests/trap-pack/RESULTS.md](tests/trap-pack/RESULTS.md)).
 - **Done:** unguarded-agent baseline harness ([docs/BASELINE.md](docs/BASELINE.md)), tested with a scripted policy.
 - **Next:** record real-model cassettes, and live baseline runs (`make baseline-record`).
+
+## Licence
+MIT. See [LICENSE](LICENSE).

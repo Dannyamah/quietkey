@@ -1,0 +1,4 @@
+{"t": 0.0, "ts": 1795886766.116815, "step": "intake", "msg": "1 candidate secret(s): fp:fc5f017a4760424a"}
+{"t": 0.0, "ts": 1795886766.117766, "step": "probe", "msg": "fp:fc5f017a4760424a -> unknown"}
+{"t": 0.0, "ts": 1795886766.118023, "step": "issuer", "msg": "fp:fc5f017a4760424a: github says live"}
+{"t": 0.01, "ts": 1795886766.121685, "step": "decision", "msg": "OUT_OF_SCOPE  (report: inc-S26.md, leak check: pass)"}

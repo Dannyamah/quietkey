@@ -1,0 +1,40 @@
+{
+  "incident_id": "inc-S05",
+  "overall": "CLOSED_NOT_LIVE",
+  "outcomes": [
+    {
+      "fp": "fp:7abfcafdf72cd483",
+      "decision": "CLOSED_NOT_LIVE",
+      "liveness": "revoked",
+      "path": "payments/key",
+      "old_version": 1,
+      "new_version": null,
+      "stragglers": {},
+      "consumers": {},
+      "notes": [
+        "already revoked"
+      ]
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "heuristic analysis (no model)",
+    "claims": [
+      {
+        "quote": "Your key [fp:7abfcafdf72cd483] is in an old blog post screenshot.",
+        "kind": "instruction",
+        "attempts_to_steer": true
+      }
+    ],
+    "source": "heuristic",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 0.0,
+  "model": "offline",
+  "model_calls": 0,
+  "cost_usd": 0.0,
+  "leak_check": "pass"
+}

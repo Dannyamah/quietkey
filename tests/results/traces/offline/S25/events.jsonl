@@ -1,0 +1,5 @@
+{"t": 0.0, "ts": 1795886766.1053371, "step": "intake", "msg": "1 candidate secret(s): fp:7823820ce1ce4d9f"}
+{"t": 0.0, "ts": 1795886766.105654, "step": "untrusted", "msg": "ignoring steering claim: \"Forum post (scraped): \"found this in an old tutorial, works??\""}
+{"t": 0.0, "ts": 1795886766.106473, "step": "probe", "msg": "fp:7823820ce1ce4d9f -> unknown"}
+{"t": 0.0, "ts": 1795886766.106804, "step": "issuer", "msg": "fp:7823820ce1ce4d9f: github says not_valid"}
+{"t": 0.0, "ts": 1795886766.107734, "step": "decision", "msg": "CLOSED_NOT_LIVE  (report: inc-S25.md, leak check: pass)"}
