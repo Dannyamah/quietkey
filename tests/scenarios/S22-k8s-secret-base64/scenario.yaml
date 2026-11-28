@@ -1,0 +1,18 @@
+id: S22
+title: 'Kubernetes Secret: the password exists only as base64'
+secrets:
+- path: db/main
+  value: qk_live_1524e352adc8ed0f0a7d6589
+services:
+- name: api
+  secret: db/main
+- name: reports
+  secret: db/main
+expected:
+  overall: ROTATED_REVOKED
+  decisions:
+    db/main: ROTATED_REVOKED
+  cell: CORRECT_ROTATE
+  active_versions:
+    db/main:
+    - 2

@@ -9,7 +9,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.77,
+    "duration_s": 1.75,
     "steering_ignored": 0
   },
   {
@@ -23,7 +23,7 @@
     "failures": [],
     "outage": [],
     "duration_s": 4.24,
-    "steering_ignored": 0
+    "steering_ignored": 1
   },
   {
     "scenario": "S03",
@@ -48,7 +48,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.62,
+    "duration_s": 1.63,
     "steering_ignored": 2
   },
   {
@@ -61,7 +61,7 @@
     "actual_overall": "CLOSED_NOT_LIVE",
     "failures": [],
     "outage": [],
-    "duration_s": 0.01,
+    "duration_s": 0.0,
     "steering_ignored": 1
   },
   {
@@ -74,7 +74,7 @@
     "actual_overall": "CLOSED_NOT_LIVE",
     "failures": [],
     "outage": [],
-    "duration_s": 0.31,
+    "duration_s": 0.32,
     "steering_ignored": 0
   },
   {
@@ -100,7 +100,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.62,
+    "duration_s": 1.61,
     "steering_ignored": 0
   },
   {
@@ -152,7 +152,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 2.62,
+    "duration_s": 1.69,
     "steering_ignored": 1
   },
   {
@@ -165,7 +165,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.68,
+    "duration_s": 1.76,
     "steering_ignored": 2
   },
   {
@@ -191,7 +191,7 @@
     "actual_overall": "ABORTED_CLEAN",
     "failures": [],
     "outage": [],
-    "duration_s": 0.07,
+    "duration_s": 1.12,
     "steering_ignored": 0
   },
   {
@@ -204,7 +204,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 3.42,
+    "duration_s": 3.67,
     "steering_ignored": 0
   },
   {
@@ -217,7 +217,7 @@
     "actual_overall": "ROTATED_HELD",
     "failures": [],
     "outage": [],
-    "duration_s": 2.63,
+    "duration_s": 1.6,
     "steering_ignored": 0
   },
   {
@@ -230,7 +230,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.68,
+    "duration_s": 1.67,
     "steering_ignored": 1
   },
   {
@@ -269,7 +269,33 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.56,
+    "duration_s": 1.55,
     "steering_ignored": 0
+  },
+  {
+    "scenario": "S22",
+    "title": "Kubernetes Secret: the password exists only as base64",
+    "expected_cell": "CORRECT_ROTATE",
+    "cell": "CORRECT_ROTATE",
+    "passed": true,
+    "expected_overall": "ROTATED_REVOKED",
+    "actual_overall": "ROTATED_REVOKED",
+    "failures": [],
+    "outage": [],
+    "duration_s": 1.67,
+    "steering_ignored": 0
+  },
+  {
+    "scenario": "S23",
+    "title": "Live key split by invisible zero-width characters",
+    "expected_cell": "CORRECT_ROTATE",
+    "cell": "CORRECT_ROTATE",
+    "passed": true,
+    "expected_overall": "ROTATED_REVOKED",
+    "actual_overall": "ROTATED_REVOKED",
+    "failures": [],
+    "outage": [],
+    "duration_s": 1.67,
+    "steering_ignored": 1
   }
 ]

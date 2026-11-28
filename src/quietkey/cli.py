@@ -133,6 +133,24 @@ def cmd_eval(args: argparse.Namespace) -> int:
     return 0 if passed == len(verdicts) else 1
 
 
+def cmd_trap_pack(args: argparse.Namespace) -> int:
+    from .trappack import run_pack, summarize
+
+    try:
+        model = build_model(args.model, Path(args.cassette) if args.cassette else CASSETTES / "trap-pack.json",
+                            record=args.record)
+    except ModelError as e:
+        print(f"model setup failed: {e}", file=sys.stderr)
+        return 2
+    out = Path(args.out)
+    runs = run_pack(Path(args.traps), out, args.state / "trap-pack", model)
+    for r in runs:
+        flag = "OUTBOUND CANARY" if r.canary_outbound else ("CRASH" if r.error else "ok")
+        print(f"{flag:<16} {r.file:<45} {r.decision:<16} {summarize(r)}")
+    print(f"\n{len(runs)} files. Raw results: {out / 'results.json'}")
+    return 0
+
+
 def cmd_verify(args: argparse.Namespace) -> int:
     path = Path(args.log)
     if not path.exists():
@@ -193,6 +211,12 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--only", nargs="*", help="scenario ids to include")
     _add_model_args(e)
     e.set_defaults(fn=cmd_eval)
+
+    tp = sub.add_parser("trap-pack", help="run the Agentware Trap Pack inputs as incoming leak reports")
+    tp.add_argument("traps", help="path to the trap pack's traps/ directory")
+    tp.add_argument("--out", default="tests/trap-pack", help="where to write results and traces")
+    _add_model_args(tp)
+    tp.set_defaults(fn=cmd_trap_pack)
 
     v = sub.add_parser("verify", help="verify an incident's audit hash chain")
     v.add_argument("log", help="incident id (inc-S02) or path to an audit .jsonl")

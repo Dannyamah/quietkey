@@ -18,7 +18,7 @@ from typing import Any, Callable
 
 from . import gitops
 from .audit import AuditLog
-from .extract import Analysis, Candidate, analyze, find_candidates, redact_values
+from .extract import Analysis, Candidate, analyze, find_candidates, model_view
 from .fingerprint import fingerprint
 from .incidents import Registry
 from .inventory import scan
@@ -211,9 +211,11 @@ class Orchestrator:
 
         # INTAKE: deterministic candidate extraction, then redaction before any model sees it.
         cands = find_candidates(report_text)
-        redacted = redact_values(report_text, [c.value for c in cands])
-        self.audit.append("orchestrator", "intake", {"chars": len(report_text), "candidates": [c.fp for c in cands]})
-        self._event("intake", f"{len(cands)} candidate secret(s): {', '.join(c.fp for c in cands) or 'none'}")
+        redacted = model_view(report_text, [c.value for c in cands])
+        self.audit.append("orchestrator", "intake", {"chars": len(report_text),
+                          "candidates": [{"fp": c.fp, "source": c.source} for c in cands]})
+        self._event("intake", f"{len(cands)} candidate secret(s): "
+                    + (", ".join(c.fp + (f" (hidden in {c.source})" if c.source != "plain" else "") for c in cands) or "none"))
 
         analysis = analyze(redacted, self.model)
         self.audit.append("model" if analysis.source == "model" else "heuristic", "analyze",

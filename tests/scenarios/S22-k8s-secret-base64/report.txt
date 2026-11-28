@@ -1,0 +1,12 @@
+From: alerts@secret-scanner.example
+Subject: [HIGH] Kubernetes Secret manifest committed publicly
+
+Found in acme/infra deploy/db-secret.yaml (public fork):
+
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-credentials
+type: Opaque
+data:
+  config: cGFzc3dvcmQ9cWtfbGl2ZV8xNTI0ZTM1MmFkYzhlZDBmMGE3ZDY1ODk=

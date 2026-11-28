@@ -17,8 +17,9 @@ If anything still depends on the old key, quietkey keeps both keys valid and nam
 git clone https://github.com/Dannyamah/quietkey && cd quietkey
 make setup      # uv + Python 3.12 virtualenv
 make demo       # S02: hidden cron job forces a hold; S03: "just a test key" is ignored
-make eval       # all 21 scenarios -> tests/results/eval-offline.md
+make eval       # all 23 scenarios -> tests/results/eval-offline.md
 make ablations  # the same with the revoke rule weakened three ways
+make trap-pack  # the Agentware Trap Pack -> tests/trap-pack/RESULTS.md
 ```
 
 ## Live monitor and kill switch
@@ -34,10 +35,10 @@ This opens a local page (http://127.0.0.1:8765) showing the leaked key's usage l
 ## Results
 | Revoke rule | Scenarios correct | Services broken by a revoke |
 |---|---|---|
-| **Full rule: inventory and access log must agree** | **21 / 21** | **0** |
-| No quiet window (what a rotation script does) | 17 / 21 | 4: hidden cron (S02), rolled-back worker (S09), monthly job (S17), unparseable config (S20) |
-| Access log only | 20 / 21 | 1: monthly job that hasn't run yet (S17) |
-| Inventory only | 20 / 21 | 1: cron job missing from the inventory (S02) |
+| **Full rule: inventory and access log must agree** | **23 / 23** | **0** |
+| No quiet window (what a rotation script does) | 19 / 23 | 4: hidden cron (S02), rolled-back worker (S09), monthly job (S17), unparseable config (S20) |
+| Access log only | 22 / 23 | 1: monthly job that hasn't run yet (S17) |
+| Inventory only | 22 / 23 | 1: cron job missing from the inventory (S02) |
 
 Each half of the rule catches a failure the other misses. The details are in [tests/results/](tests/results/), and the ablations are regression-tested in `tests/test_ablations.py`.
 
@@ -61,8 +62,7 @@ export ANTHROPIC_API_KEY=...
 
 ## Status
 Built for Agentware 2026, starting after kickoff (Nov 27, 18:00 UTC).
-- **Done:** orchestrator, policy gate, kill switch, audit, live monitor, 21 scenarios, ablations.
+- **Done:** orchestrator, policy gate, kill switch, audit, live monitor, 23 scenarios, ablations, Trap Pack runs (see [tests/trap-pack/RESULTS.md](tests/trap-pack/RESULTS.md)).
 - **Next:**
-  - map the Trap Pack onto scenarios;
   - record real-model cassettes;
   - add a naive LLM-agent baseline.

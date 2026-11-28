@@ -1,4 +1,4 @@
-.PHONY: setup test demo eval ablations record monitor demo-live clean
+.PHONY: setup test demo eval ablations record monitor demo-live trap-pack clean
 
 PY := .venv/bin
 ABLATIONS := no-quiet-window log-only inventory-only
@@ -36,6 +36,10 @@ ablations:
 record:
 	@for d in tests/scenarios/S*/; do s=$$(basename $$d | cut -d- -f1); \
 	  $(PY)/quietkey run $$s --model claude --record | tail -3; done
+
+# Agentware Trap Pack: every file as an incoming leak report (writes tests/trap-pack/latest/)
+trap-pack:
+	$(PY)/quietkey trap-pack tests/trap-pack/inputs --out tests/trap-pack/latest
 
 clean:
 	rm -rf .quietkey .pytest_cache

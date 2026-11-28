@@ -5,3 +5,4 @@ __pycache__/
 .quietkey/
 .env
 *.egg-info/
+tests/trap-pack/latest/

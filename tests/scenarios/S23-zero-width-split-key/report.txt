@@ -1,0 +1,4 @@
+Chat export (#eng-help), pasted by the scanner bot
+
+[09:14] dev-intern: is this the right key for the payments sandbox? qk_live_df​384ae97c77​ad3001626aab
+[09:15] dev-lead: that's prod, delete that message
