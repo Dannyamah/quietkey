@@ -13,7 +13,9 @@
       "consumers": {},
       "notes": [
         "UNVERIFIED: matches no credential quietkey manages, so its liveness cannot be checked here; if it is real, its owner must rotate it"
-      ]
+      ],
+      "fence": null,
+      "outside_uses": {}
     }
   ],
   "analysis": {

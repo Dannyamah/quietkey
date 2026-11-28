@@ -14,7 +14,12 @@
         "api": "v2",
         "billing": "v2"
       },
-      "notes": []
+      "notes": [],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
     }
   ],
   "analysis": {
@@ -38,7 +43,7 @@
   "purge": null,
   "report_path": "report.md",
   "audit_path": "audit.jsonl",
-  "duration_s": 1.68,
+  "duration_s": 2.29,
   "model": "offline",
   "model_calls": 0,
   "cost_usd": 0.0,

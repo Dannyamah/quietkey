@@ -1,5 +1,5 @@
-{"t": 0.0, "ts": 1795886766.092289, "step": "intake", "msg": "1 candidate secret(s): fp:9c2a0444f4818b03"}
-{"t": 0.0, "ts": 1795886766.093654, "step": "probe", "msg": "fp:9c2a0444f4818b03 -> unknown"}
-{"t": 0.0, "ts": 1795886766.094042, "step": "issuer", "msg": "fp:9c2a0444f4818b03: github says live"}
-{"t": 0.0, "ts": 1795886766.0944178, "step": "revoke", "msg": "fp:9c2a0444f4818b03: revoked via github credential revocation; github notifies the owner"}
-{"t": 0.0, "ts": 1795886766.0955179, "step": "decision", "msg": "REVOKED_AT_ISSUER  (report: inc-S24.md, leak check: pass)"}
+{"t": 0.0, "ts": 1795898574.247473, "step": "intake", "msg": "1 candidate secret(s): fp:9c2a0444f4818b03"}
+{"t": 0.0, "ts": 1795898574.249131, "step": "probe", "msg": "fp:9c2a0444f4818b03 -> unknown"}
+{"t": 0.0, "ts": 1795898574.2495239, "step": "issuer", "msg": "fp:9c2a0444f4818b03: github says live"}
+{"t": 0.0, "ts": 1795898574.24987, "step": "revoke", "msg": "fp:9c2a0444f4818b03: revoked via github credential revocation; github notifies the owner"}
+{"t": 0.01, "ts": 1795898574.2508328, "step": "decision", "msg": "REVOKED_AT_ISSUER  (report: inc-S24.md, leak check: pass)"}

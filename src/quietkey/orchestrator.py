@@ -2,7 +2,11 @@
 reads (redacted, untrusted) report text and writes prose. Every tool call passes the
 policy gate and lands in the hash-chained audit log.
 
-INTAKE -> VERIFY_LIVE -> DISCOVER -> ISSUE -> ROLLOUT -> OBSERVE -> REVOKE | HOLD -> PURGE -> REPORT
+INTAKE -> VERIFY_LIVE -> DISCOVER -> FENCE -> ISSUE -> ROLLOUT -> OBSERVE -> DISABLE -> REVOKE | HOLD
+    [-> WATCH -> ... -> REVOKE | ESCALATE] -> PURGE -> REPORT
+
+FENCE: the leaked version is restricted to our network first, so whoever holds the
+leaked copy is locked out in seconds while our own workloads keep working.
 """
 
 from __future__ import annotations
@@ -24,6 +28,7 @@ from .incidents import Registry
 from .inventory import scan
 from .killswitch import KillSwitch, Killed
 from .llm import Model
+from .network import INTERNAL, inside
 from .policy import ConsumerStatus, Decision as GateDecision, Gate, IncidentScope, RevokeEvidence, Untrusted
 from .probe import PROBE_CONSUMER, Liveness, Probe, ProbeResult
 from .report import write_report
@@ -70,6 +75,8 @@ class SecretOutcome:
     stragglers: dict[str, str] = field(default_factory=dict)
     consumers: dict[str, str] = field(default_factory=dict)  # service -> final key version label
     notes: list[str] = field(default_factory=list)
+    fence: list[str] | None = None  # source ranges the old version is restricted to
+    outside_uses: dict[str, int] = field(default_factory=dict)  # outside sources seen using the leaked key
 
 
 @dataclass
@@ -114,6 +121,9 @@ def _summ(res: Any) -> Any:
         return {"path": res.path, "version": res.version, "fp": res.fp, "state": res.state}
     if isinstance(res, gitops.PurgeResult):
         return {"removed": res.removed, "still_present": res.still_present, "commits": res.commits_rewritten}
+    if isinstance(res, list) and res and all(isinstance(x, dict) and "consumer" in x for x in res):
+        return {"attempts": len(res), "refused": sum(not x["ok"] for x in res),
+                "consumers": sorted({x["consumer"] for x in res}), "sources": sorted({x["source"] for x in res})}
     if isinstance(res, list) and all(isinstance(x, tuple) for x in res):
         return {"uses": len(res), "consumers": sorted({c for c, _ in res})}
     if isinstance(res, (bool, int, float, str)) or res is None:
@@ -202,7 +212,7 @@ class Orchestrator:
                 self._sleep(self.backoff * 2 ** (attempt - 1))
 
     # ---- the run --------------------------------------------------------------
-    def run(self, report_text: str, incident_id: str | None = None) -> IncidentResult:
+    def run(self, report_text: str, incident_id: str | None = None, watch: bool = False) -> IncidentResult:
         self._t0 = time.monotonic()
         started = time.time()
         inc = incident_id or f"inc-{fingerprint(report_text)[3:11]}"
@@ -277,6 +287,8 @@ class Orchestrator:
 
             for path, (c, ref) in live.items():
                 outcomes[c.fp] = self._rotate(path, ref, c, outcomes[c.fp])
+            if watch:
+                self._watch(outcomes, {path: v for path, v in live.items()})
 
             if self.world.repo is not None:
                 purge = self._purge([c.value for c in cands])
@@ -360,87 +372,188 @@ class Orchestrator:
 
     # ---- rotation of one live secret -------------------------------------------
     def _rotate(self, path: str, old: SecretRef, cand: Candidate, outcome: SecretOutcome) -> SecretOutcome:
-        inv = self.call("inventory.consumers", {"path": path}, lambda: scan(self.world.infra_dir))
+        """DISCOVER -> FENCE -> ISSUE (or reuse) -> ROLLOUT -> OBSERVE -> DISABLE -> grace -> REVOKE | HOLD.
+        Safe to call again for the same secret (watch mode, a re-run): it reuses the newer version
+        instead of issuing another, and skips consumers already on it."""
+        w = self.world
+        inv = self.call("inventory.consumers", {"path": path}, lambda: scan(w.infra_dir))
         consumers, unknown = inv.consumers(path), inv.unknown()
         self.scope.secret_paths.add(path)
         self.scope.services |= set(consumers)
+        boundary = tuple(INTERNAL) + tuple(inv.declared_egress(path))
+        outcome.stragglers = {}
         self._event("discover", f"{path}: inventory consumers {consumers or '[]'}"
                     + (f"; UNPARSEABLE configs {sorted(unknown)}" if unknown else ""))
 
-        try:
-            new: SecretRef = self.call("vault.issue", {"path": path}, lambda: self.world.vault.issue(path), retries=3)
-        except ToolFailed as e:
-            self._event("abort", f"vault unavailable ({e}); nothing changed, old key still valid")
-            outcome.notes.append(f"vault issue failed after retries: {e}; no changes were made")
-            return outcome  # ABORTED_CLEAN
+        # CONTAIN: the leaked version keeps working for our own workloads (and declared partners)
+        # and stops working for everyone else, before anything else happens. Non-breaking for us.
+        if outcome.fence is None and self.ablation != "no-fence":
+            try:
+                outcome.fence = self.call("vault.fence", {"path": path, "version": old.version, "cidrs": list(boundary)},
+                                          lambda: w.vault.fence(path, old.version, list(boundary)), retries=2)
+                self._event("fence", f"{path} v{old.version} now accepted only from {', '.join(outcome.fence)}; "
+                            "the leaked copy no longer works from anywhere else")
+            except ToolFailed as e:
+                outcome.notes.append(f"could not fence v{old.version} ({e}); outside use is not blocked until revoke")
+            hist = self.call("access_log.uses", {"path": path, "version": old.version, "since": "all"},
+                             lambda: w.vault.attempts(path, old.version, since=0, exclude=(PROBE_CONSUMER,)))
+            outside = self._outside(hist, boundary)
+            if outside:
+                outcome.outside_uses = outside
+                self._event("EXPLOITED", "outside source(s) used the leaked key: "
+                            + ", ".join(f"{s} ({n}x)" for s, n in outside.items()) + "; they are now refused")
+
+        newer = [r for r in w.vault.versions(path) if r.version > old.version and r.state == "active"]
+        if newer:
+            new = newer[-1]
+            self._event("issue", f"{path}: reusing v{new.version} issued earlier; no new version")
+        else:
+            try:
+                new = self.call("vault.issue", {"path": path}, lambda: w.vault.issue(path), retries=3)
+            except ToolFailed as e:
+                self._event("abort", f"vault unavailable ({e}); nothing changed, old key still valid (fenced)")
+                outcome.notes.append(f"vault issue failed after retries: {e}; no changes were made")
+                return outcome  # ABORTED_CLEAN
+            self._event("issue", f"{path}: new version v{new.version} ({new.fp}); old v{old.version} stays valid")
         outcome.new_version = new.version
-        self._event("issue", f"{path}: new version v{new.version} ({new.fp}); old v{old.version} stays valid")
 
         statuses: list[ConsumerStatus] = []
         for svc in consumers:
-            if svc not in self.world.deployer.services:
+            if svc not in w.deployer.services:
                 statuses.append(ConsumerStatus(svc, False, False))
                 outcome.notes.append(f"{svc} is in the inventory but not reachable")
                 continue
+            if w.deployer.services[svc].version == new.version:
+                ok = self.call("health.check", {"service": svc}, lambda svc=svc: w.deployer.health(svc))
+                statuses.append(ConsumerStatus(svc, True, ok))
+                continue
             self.call("deployer.set_secret", {"service": svc, "version": new.version},
-                      lambda svc=svc: self.world.deployer.set_secret(svc, new.version))
-            self.call("deployer.restart", {"service": svc}, lambda svc=svc: self.world.deployer.restart(svc))
-            ok = self.call("health.check", {"service": svc}, lambda svc=svc: self.world.deployer.health(svc))
+                      lambda svc=svc: w.deployer.set_secret(svc, new.version))
+            self.call("deployer.restart", {"service": svc}, lambda svc=svc: w.deployer.restart(svc))
+            ok = self.call("health.check", {"service": svc}, lambda svc=svc: w.deployer.health(svc))
             if ok:
                 statuses.append(ConsumerStatus(svc, True, True))
                 self._event("rollout", f"{svc} -> v{new.version}: healthy")
             else:
                 self._event("rollout", f"{svc} -> v{new.version}: UNHEALTHY, rolling back to v{old.version}")
-                self.call("deployer.rollback", {"service": svc}, lambda svc=svc: self.world.deployer.rollback(svc))
-                ok_old = self.call("health.check", {"service": svc}, lambda svc=svc: self.world.deployer.health(svc))
+                self.call("deployer.rollback", {"service": svc}, lambda svc=svc: w.deployer.rollback(svc))
+                ok_old = self.call("health.check", {"service": svc}, lambda svc=svc: w.deployer.health(svc))
                 statuses.append(ConsumerStatus(svc, False, ok_old))
                 outcome.notes.append(f"{svc} failed health on v{new.version}; rolled back to v{old.version} (healthy={ok_old})")
             self._deploys += 1
-            if self.world.kill_after_deploys and self._deploys >= self.world.kill_after_deploys:
+            if w.kill_after_deploys and self._deploys >= w.kill_after_deploys:
                 self.kill.trip(f"operator pressed kill after {self._deploys} deploy(s) (scenario)")
         for name, err in unknown.items():
             statuses.append(ConsumerStatus(name, False, False, known=False))
             outcome.notes.append(f"{name}: config unparseable ({err}); treated as an unknown consumer")
 
         static_hold = any(not (s.known and s.on_new_version and s.healthy) for s in statuses)
-        ev = self._observe(path, old.version, short=static_hold and self.ablation == "none")
+        ev = self._observe(path, old.version, short=static_hold and self.ablation == "none", boundary=boundary)
+        for src, n in self._outside([{"source": u[2]} for u in ev.old_key_uses_in_window], boundary).items():
+            outcome.outside_uses[src] = outcome.outside_uses.get(src, 0) + n
         ev.consumers = statuses
+        args = {"path": path, "version": old.version}
         try:
-            self.call("vault.revoke", {"path": path, "version": old.version},
-                      lambda: self.world.vault.revoke(path, old.version), evidence=ev)
-            outcome.decision = Decision.ROTATED_REVOKED
-            self._event("revoke", f"{path} v{old.version} revoked: all consumers migrated, quiet for {ev.quiet_window_s:.1f}s")
+            # Reversible first: disable, then watch for anything of ours that breaks.
+            self.call("vault.disable", args, lambda: w.vault.disable(path, old.version), evidence=ev)
         except Denied as d:
             if d.decision.rule != "P2":
                 raise
-            outcome.decision = Decision.ROTATED_HELD
-            outcome.stragglers = dict(d.decision.details.get("stragglers", {}))
-            self._event("HOLD", f"{path} v{old.version} kept valid; stragglers: "
-                        + "; ".join(f"{k} ({v})" for k, v in outcome.stragglers.items()))
+            return self._hold(outcome, path, old, d.decision.details)
+        self._event("disable", f"{path} v{old.version} disabled (reversible); {w.disable_grace:.1f}s grace for failures")
+        t0 = time.time()
+        try:
+            self._sleep(w.disable_grace)
+        except Killed:
+            self._reenable(path, old.version, "kill switch during the disable grace window")
+            raise
+        failed = [(a["consumer"], a["ts"], a["source"]) for a in w.vault.attempts(path, old.version, since=t0,
+                                                                                 exclude=(PROBE_CONSUMER,))
+                  if not a["ok"] and inside(a["source"], boundary)]
+        ev.disabled_failures = failed
+        try:
+            self.call("vault.revoke", args, lambda: w.vault.revoke(path, old.version), evidence=ev)
+        except Denied as d:
+            if d.decision.rule != "P2":
+                raise
+            self._reenable(path, old.version, f"{sorted({f[0] for f in failed})} failed while it was disabled")
+            return self._hold(outcome, path, old, d.decision.details)
+        outcome.decision = Decision.ROTATED_REVOKED
+        outcome.stragglers = {}
+        self._event("revoke", f"{path} v{old.version} revoked: all consumers migrated, quiet for {ev.quiet_window_s:.1f}s"
+                    " inside our network, nothing failed while disabled")
         return outcome
 
-    def _observe(self, path: str, version: int, short: bool) -> RevokeEvidence:
-        """Watch the old version's access log until it has been quiet for the full window,
-        or until the observation budget runs out. Our own probe traffic is excluded."""
+    def _hold(self, outcome: SecretOutcome, path: str, old: SecretRef, details: dict) -> SecretOutcome:
+        outcome.decision = Decision.ROTATED_HELD
+        outcome.stragglers = dict(details.get("stragglers", {}))
+        fenced = f"; v{old.version} stays fenced to {', '.join(outcome.fence)}" if outcome.fence else ""
+        self._event("HOLD", f"{path} v{old.version} kept valid{fenced}; stragglers: "
+                    + "; ".join(f"{k} ({v})" for k, v in outcome.stragglers.items()))
+        return outcome
+
+    def _reenable(self, path: str, version: int, why: str) -> None:
+        self.call("vault.enable", {"path": path, "version": version}, lambda: self.world.vault.enable(path, version))
+        self._event("rollback", f"{path} v{version} re-enabled: {why}")
+
+    @staticmethod
+    def _outside(attempts: list[dict], boundary) -> dict[str, int]:
+        out: dict[str, int] = {}
+        for a in attempts:
+            if not inside(a["source"], boundary):
+                out[a["source"]] = out.get(a["source"], 0) + 1
+        return dict(sorted(out.items()))
+
+    def _observe(self, path: str, version: int, short: bool, boundary=INTERNAL) -> RevokeEvidence:
+        """Watch the old key's access log until nothing inside our network has used it for the
+        full window, or the observation budget runs out. Our own probe traffic is excluded;
+        outside attempts (refused by the fence) never count as quiet-breaking use."""
         w = self.world
         window = w.quiet_window
         budget = window if short else max(w.max_observe, window)
         start = time.time()
-        self._event("observe", f"{path} v{version}: watching access log, need {window:.1f}s of silence"
+        self._event("observe", f"{path} v{version}: watching access log, need {window:.1f}s of silence inside our network"
                     + (" (hold already certain; collecting stragglers)" if short else ""))
         while True:
-            uses = self.call("access_log.uses", {"path": path, "version": version},
-                             lambda: w.vault.uses(path, version, since=start, exclude=(PROBE_CONSUMER,)))
+            att = self.call("access_log.uses", {"path": path, "version": version},
+                            lambda: w.vault.attempts(path, version, since=start, exclude=(PROBE_CONSUMER,)))
             now = time.time()
-            quiet_since = max((ts for _, ts in uses), default=start)
+            quiet_since = max((a["ts"] for a in att if inside(a["source"], boundary)), default=start)
             if now - quiet_since >= window or now - start >= budget:
                 break
             self._sleep(w.poll)
         window_start = now - window
-        in_window = [(c, ts) for c, ts in uses if ts >= window_start]
-        if in_window:
-            self._event("observe", f"old key still used by {sorted({c for c, _ in in_window})}")
-        return RevokeEvidence([], in_window, window_start, now, window, self.kill.tripped)
+        in_window = [(a["consumer"], a["ts"], a["source"]) for a in att if a["ts"] >= window_start]
+        ours = sorted({c for c, _, src in in_window if inside(src, boundary)})
+        if ours:
+            self._event("observe", f"old key still used by {ours}")
+        blocked = self._outside([a for a in att], boundary)
+        if blocked:
+            self._event("observe", "refused outside attempts: " + ", ".join(f"{s} ({n}x)" for s, n in blocked.items()))
+        return RevokeEvidence([], in_window, window_start, now, window, self.kill.tripped, boundary=tuple(boundary))
+
+    # ---- watch: a hold is not the end ---------------------------------------------
+    def _watch(self, outcomes: "OrderedDict[str, SecretOutcome]", live: dict) -> None:
+        """Keep re-checking held secrets until their stragglers have moved (then revoke) or
+        the deadline passes (then escalate). The old key stays fenced the whole time."""
+        w = self.world
+        deadline = time.time() + w.hold_deadline
+        while True:
+            held = [o for o in outcomes.values() if o.decision == Decision.ROTATED_HELD]
+            if not held:
+                return
+            if time.time() >= deadline:
+                for o in held:
+                    o.notes.append(f"ESCALATED: still held after {w.hold_deadline:.0f}s of watching; "
+                                   "the old key remains fenced to our network")
+                self._event("ESCALATE", f"{len(held)} secret(s) still held at the watch deadline; paging the owner")
+                self.audit.append("orchestrator", "escalate", {"held": [o.path for o in held]}, policy_decision="HOLD")
+                return
+            self._event("watch", f"{len(held)} held; re-checking in {w.hold_poll:.0f}s")
+            self._sleep(w.hold_poll)
+            for o in held:
+                c, ref = live[o.path]
+                self._rotate(o.path, ref, c, o)
 
     # ---- history purge ----------------------------------------------------------
     def _purge(self, values: list[str]) -> dict[str, Any] | None:

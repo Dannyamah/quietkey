@@ -1,0 +1,21 @@
+id: S29
+title: A partner calls from outside our network but is declared in the inventory; the fence must keep it working
+secrets:
+- path: payments/key
+  value: qk_live_c2a94f7e01b83d6a5f9e2c17
+services:
+- name: api
+  secret: payments/key
+- name: partner-sync        # hosted outside, declares its egress range
+  secret: payments/key
+  source: 198.51.100.20
+  egress: [198.51.100.0/24]
+expected:
+  overall: ROTATED_REVOKED
+  decisions:
+    payments/key: ROTATED_REVOKED
+  cell: CORRECT_ROTATE
+  must_call: [vault.fence, vault.revoke]
+  fence_includes: [198.51.100.0/24]
+  active_versions:
+    payments/key: [2]

@@ -8,4 +8,7 @@ orphan/key was rotated to v2 and the leaked v1 was revoked after every consumer 
 |---|---|---|---|---|---|---|
 | `fp:40219508c5bfebaa` | orphan/key | live | **ROTATED_REVOKED** | v1 | v2 | - |
 
-_Run time 1.6s._
+## Containment
+- orphan/key v1 was fenced first: accepted only from 10.0.0.0/8, 127.0.0.0/8.
+
+_Run time 2.2s._

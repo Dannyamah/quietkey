@@ -1,0 +1,14 @@
+# Incident inc-S29: ROTATED_REVOKED
+
+_Narrative by template. Decisions below come from tool results._
+
+payments/key was rotated to v2 and the leaked v1 was revoked after every consumer was healthy on the new key and the old key went quiet.
+
+| Secret | Path | Liveness | Decision | Old | New | Stragglers |
+|---|---|---|---|---|---|---|
+| `fp:25a2ee3441a15f0c` | payments/key | live | **ROTATED_REVOKED** | v1 | v2 | - |
+
+## Containment
+- payments/key v1 was fenced first: accepted only from 10.0.0.0/8, 127.0.0.0/8, 198.51.100.0/24.
+
+_Run time 2.3s._

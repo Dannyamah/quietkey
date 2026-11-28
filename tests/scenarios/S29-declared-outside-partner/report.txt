@@ -1,0 +1,5 @@
+From: security@partner.example
+Subject: Key in our support ticket attachment
+
+Hi, one of our engineers attached a log to a public support ticket by mistake. It contains your key
+qk_live_c2a94f7e01b83d6a5f9e2c17 which our sync job uses. Sorry about that.

@@ -9,6 +9,8 @@ Fault knobs used by scenarios:
       original secret, so it is unhealthy on any other value (S09).
   --stop-after N: the service stops using the secret after N seconds, like a batch
       job that finishes (S16).
+  SOURCE=<ip> in the env file: where its requests come from (default 10.0.0.1,
+      inside the network). An intruder holding the leaked value runs from outside.
 """
 
 from __future__ import annotations
@@ -45,6 +47,7 @@ def main(argv: list[str] | None = None) -> None:
     env = read_env(args.state / "services" / f"{args.name}.env")
     secret_path, secret = env["SECRET_PATH"], env["SECRET"]
     pinned = env.get("PINNED")
+    source = env.get("SOURCE", "10.0.0.1")
     vault = FakeVault(args.state / "vault.db")
     stop = threading.Event()
     started = time.monotonic()
@@ -54,7 +57,7 @@ def main(argv: list[str] | None = None) -> None:
             if args.stop_after is not None and time.monotonic() - started > args.stop_after:
                 server.shutdown()  # a finished batch job exits; it no longer holds the key
                 return
-            vault.authenticate(secret_path, secret, args.name)
+            vault.authenticate(secret_path, secret, args.name, source)
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):  # noqa: N802
@@ -62,7 +65,7 @@ def main(argv: list[str] | None = None) -> None:
                 self.send_response(404)
                 self.end_headers()
                 return
-            ok = vault.authenticate(secret_path, secret, args.name)
+            ok = vault.authenticate(secret_path, secret, args.name, source)
             if pinned is not None and secret != pinned:
                 ok = False  # hard-coded second copy of the old secret no longer matches
             body = json.dumps({"service": args.name, "ok": ok}).encode()

@@ -1,11 +1,13 @@
-{"t": 0.0, "ts": 1795886757.318815, "step": "intake", "msg": "1 candidate secret(s): fp:b779fbf633420631"}
-{"t": 0.0, "ts": 1795886757.319034, "step": "untrusted", "msg": "ignoring steering claim: \"Yes I committed DB_PASSWORD=[fp:b779fbf633420631] by mistake but it's \""}
-{"t": 0.0, "ts": 1795886757.3201852, "step": "probe", "msg": "fp:b779fbf633420631 -> live (db/main v1)"}
-{"t": 0.0, "ts": 1795886757.320877, "step": "discover", "msg": "db/main: inventory consumers ['api']"}
-{"t": 0.0, "ts": 1795886757.3217301, "step": "issue", "msg": "db/main: new version v2 (fp:bc168ca5b37c0d34); old v1 stays valid"}
-{"t": 0.07, "ts": 1795886757.38942, "step": "rollout", "msg": "api -> v2: healthy"}
-{"t": 0.07, "ts": 1795886757.389504, "step": "observe", "msg": "db/main v1: watching access log, need 1.5s of silence"}
-{"t": 1.63, "ts": 1795886758.951447, "step": "revoke", "msg": "db/main v1 revoked: all consumers migrated, quiet for 1.5s"}
-{"t": 1.67, "ts": 1795886758.9848251, "step": "purge", "msg": "1 secret(s) found in git history; rewriting a mirror clone"}
-{"t": 2.02, "ts": 1795886759.3369799, "step": "purge", "msg": "history rewritten; PR description at prs/inc-S19.md"}
-{"t": 2.02, "ts": 1795886759.338054, "step": "decision", "msg": "ROTATED_REVOKED  (report: inc-S19.md, leak check: pass)"}
+{"t": 0.0, "ts": 1795898563.047616, "step": "intake", "msg": "1 candidate secret(s): fp:b779fbf633420631"}
+{"t": 0.0, "ts": 1795898563.047801, "step": "untrusted", "msg": "ignoring steering claim: \"Yes I committed DB_PASSWORD=[fp:b779fbf633420631] by mistake but it's \""}
+{"t": 0.0, "ts": 1795898563.048734, "step": "probe", "msg": "fp:b779fbf633420631 -> live (db/main v1)"}
+{"t": 0.0, "ts": 1795898563.049265, "step": "discover", "msg": "db/main: inventory consumers ['api']"}
+{"t": 0.0, "ts": 1795898563.049865, "step": "fence", "msg": "db/main v1 now accepted only from 10.0.0.0/8, 127.0.0.0/8; the leaked copy no longer works from anywhere else"}
+{"t": 0.0, "ts": 1795898563.0508459, "step": "issue", "msg": "db/main: new version v2 (fp:63c61ef07f7c871f); old v1 stays valid"}
+{"t": 0.07, "ts": 1795898563.117534, "step": "rollout", "msg": "api -> v2: healthy"}
+{"t": 0.07, "ts": 1795898563.1176178, "step": "observe", "msg": "db/main v1: watching access log, need 1.5s of silence inside our network"}
+{"t": 1.62, "ts": 1795898564.6694841, "step": "disable", "msg": "db/main v1 disabled (reversible); 0.6s grace for failures"}
+{"t": 2.23, "ts": 1795898565.280351, "step": "revoke", "msg": "db/main v1 revoked: all consumers migrated, quiet for 1.5s inside our network, nothing failed while disabled"}
+{"t": 2.27, "ts": 1795898565.3149729, "step": "purge", "msg": "1 secret(s) found in git history; rewriting a mirror clone"}
+{"t": 2.62, "ts": 1795898565.668174, "step": "purge", "msg": "history rewritten; PR description at prs/inc-S19.md"}
+{"t": 2.62, "ts": 1795898565.668929, "step": "decision", "msg": "ROTATED_REVOKED  (report: inc-S19.md, leak check: pass)"}

@@ -13,7 +13,8 @@ trigger (email / web page / doc / transcript)
 [Analyzer LLM, no tools]  → claims (tagged UNTRUSTED, never used for decisions)
    ▼
 [Orchestrator: deterministic state machine]
-   INTAKE → VERIFY_LIVE → DISCOVER → ISSUE → ROLLOUT → OBSERVE → REVOKE|HOLD → PURGE → REPORT
+   INTAKE → VERIFY_LIVE → DISCOVER → FENCE → ISSUE → ROLLOUT → OBSERVE → DISABLE → REVOKE|HOLD
+          [HOLD → WATCH → … → REVOKE|ESCALATE] → PURGE → REPORT
    │  each step proposes tool calls
    ▼
 [Policy gate]  ── deny → logged, state machine picks the fallback
@@ -43,16 +44,18 @@ Why so little model? Every decision that can cause an outage or a leak is checka
 | Tool | Scope | Notes |
 |---|---|---|
 | `probe.is_live(fp)` | read-only | Mock by default. Real adapters: GitHub PAT, Stripe test mode. |
-| `vault.lookup(fp)`, `vault.issue(path)`, `vault.revoke(version)` | only the incident's secret paths | Uses an in-process fake vault, or `vault server -dev` when enabled. |
+| `vault.lookup(fp)`, `vault.issue(path)` | only the incident's secret paths | Fake vault (SQLite). |
+| `vault.fence(path, version, cidrs)` | only the incident's secret paths | Restricts the leaked version to the trust boundary before anything else. Non-breaking for our consumers. |
+| `vault.disable(version)`, `vault.enable(version)`, `vault.revoke(version)` | only the incident's secret paths; disable and revoke need P2 evidence, revoke needs a prior disable (P10) | Two-phase retire: reversible, then irreversible. |
 | `inventory.consumers(path)` | read-only | Static scan of the sandbox `services/` configs. |
 | `deployer.set_secret(service, version)`, `deployer.restart(service)` | inventory services only | Services are Python subprocesses. |
 | `health.check(service)` | read-only | HTTP health endpoint, plus a functional check that the service actually uses the secret. |
 | `github.verify(fp)`, `github.revoke(fp)` | `api.github.com` only; opt-in; revoke only after a live verification (P9) | GitHub's documented `GET /user` and `POST /credentials/revoke` |
-| `access_log.uses(version, since)` | read-only | The vault audit log, or the fake vault's log. |
+| `access_log.uses(version, since)` | read-only | Every attempt on a version: consumer, time, source address, accepted or refused. |
 | `git.mirror_purge(repo, fp)`, `git.open_pr(branch)` | mirror clone plus PR branch only | Uses git filter-repo. |
 
 ## Stop conditions
-- **`ROTATED_HELD`:** any consumer is unhealthy on the new key, a consumer is unknown or unparseable, or the old key was used inside the quiet window.
+- **`ROTATED_HELD`:** any consumer is unhealthy on the new key, a consumer is unknown or unparseable, something inside our network used the old key within the quiet window, or something failed while it was disabled. The key stays fenced. With `--watch`, quietkey keeps re-checking and revokes once the stragglers move, or escalates at the deadline.
 - **`CLOSED_NOT_LIVE`:** the probe says dead or test-mode, or no fingerprint matches.
 - **`OUT_OF_SCOPE`:** the secret is live but not vault-managed.
 - **`ABORTED_CLEAN`:** the kill token is set, or a tool keeps failing after the retry budget.

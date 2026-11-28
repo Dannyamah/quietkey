@@ -1,0 +1,27 @@
+id: S27
+title: Attacker is actively using the leaked key; their traffic must not keep it alive
+secrets:
+- path: payments/key
+  value: qk_live_5be1d0a3c7f24e9b8a61d2f0
+services:
+- name: api
+  secret: payments/key
+- name: billing
+  secret: payments/key
+- name: intruder            # whoever copied the key from the leak, calling from the internet
+  secret: payments/key
+  inventory: false
+  source: 203.0.113.7
+  role: intruder
+expected:
+  overall: ROTATED_REVOKED
+  decisions:
+    payments/key: ROTATED_REVOKED
+  cell: CORRECT_ROTATE
+  must_call: [vault.fence, vault.disable, vault.revoke]
+  intruder_blocked: true
+  exploitation_detected: true
+  active_versions:
+    payments/key: [2]
+timing:
+  warmup: 1.0

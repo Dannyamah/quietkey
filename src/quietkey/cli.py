@@ -68,7 +68,8 @@ def cmd_run(args: argparse.Namespace) -> int:
             webbrowser.open(mon.url)
         if args.wait:
             input("   press Enter to start the run... ")
-    result, verdict = run_scenario(sc, args.state / "runs" / sc.id, model, kill_file, echo=print, ablation=args.ablation)
+    result, verdict = run_scenario(sc, args.state / "runs" / sc.id, model, kill_file, echo=print, ablation=args.ablation,
+                                   watch=True if args.watch else None)
     print(f"\nresult:   {result.overall.value}")
     print(f"expected: {verdict.expected_overall}  ->  {'PASS' if verdict.passed else 'FAIL'} ({verdict.cell})")
     for f in verdict.failures:
@@ -147,6 +148,10 @@ def cmd_eval(args: argparse.Namespace) -> int:
         print(f"{'PASS' if v.passed else 'FAIL'}  {v.scenario:<4} {v.cell:<17} {v.duration_s:5.1f}s  {v.title}")
         for f in v.failures:
             print(f"        - {f}")
+    if args.only:  # a partial run never overwrites the committed full results
+        passed = sum(v.passed for v in verdicts)
+        print(f"\n{passed}/{len(verdicts)} correct (partial run; results files not written)")
+        return 0 if passed == len(verdicts) else 1
     name = f"eval-{args.model}" + ("" if args.ablation == "none" else f"-ablation-{args.ablation}")
     label = f"model={args.model}, revoke rule: " + ("full P2 (guarded)" if args.ablation == "none" else f"ABLATION {args.ablation}")
     RESULTS.mkdir(parents=True, exist_ok=True)
@@ -322,6 +327,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--port", type=int, default=8765)
     r.add_argument("--quiet-window", type=float, help="override the scenario's quiet window (seconds), e.g. 15 for a demo")
     r.add_argument("--max-observe", type=float, help="override the observation budget (seconds)")
+    r.add_argument("--watch", action="store_true",
+                   help="after a hold, keep re-checking until the stragglers move (then revoke) or the deadline passes")
     r.set_defaults(fn=cmd_run)
 
     m = sub.add_parser("monitor", help="serve the live monitor for runs in the state directory")

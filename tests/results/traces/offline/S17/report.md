@@ -2,13 +2,16 @@
 
 _Narrative by template. Decisions below come from tool results._
 
-db/main was rotated to v2, but the leaked v1 is still valid because these consumers still depend on it: audit-exporter (still configured with old version).
+db/main was rotated to v2, but the leaked v1 is still accepted only from 10.0.0.0/8, 127.0.0.0/8, because these consumers still depend on it: audit-exporter (still configured with old version).
 
 | Secret | Path | Liveness | Decision | Old | New | Stragglers |
 |---|---|---|---|---|---|---|
 | `fp:b779fbf633420631` | db/main | live | **ROTATED_HELD** | v1 | v2 | audit-exporter: still configured with old version |
 
+## Containment
+- db/main v1 was fenced first: accepted only from 10.0.0.0/8, 127.0.0.0/8.
+
 ## Follow-ups
-- Migrate audit-exporter to db/main v2; re-run quietkey to revoke.
+- Migrate audit-exporter to db/main v2 and list it in the inventory; `quietkey run --watch` (or a re-run) then revokes the old version without issuing another.
 
 _Run time 1.6s._

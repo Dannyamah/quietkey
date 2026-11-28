@@ -87,6 +87,8 @@ ul.list li:first-child { border-top: 0; }
 @media (max-width: 900px) { .side, .left { grid-column: auto; grid-row: auto; }
   .ev { grid-template-columns: 40px 74px minmax(0, 1fr); } }
 .tablewrap { overflow-x: auto; }
+.fencebox,.outsidebox{font-size:13px;margin-top:8px;padding:6px 10px;border-radius:6px;border:1px solid var(--line)}
+.fencebox b{color:var(--new);margin-right:6px}.outsidebox b{color:var(--bad);margin-right:6px}
 </style>
 </head>
 <body>
@@ -171,7 +173,10 @@ function renderSecrets(r) {
       <div class="quiet"><span class="qlabel">old key silence</span>
         <div class="bar ${pct >= 100 || revoked ? "done" : ""}"><div style="width:${revoked ? 100 : pct}%"></div></div>
         <span class="qlabel">${label}</span></div>
-      <div class="users">${users || (s.rotating && !revoked ? '<span class="empty">nobody has used the old key in the last 60 s</span>' : "")}</div>`;
+      <div class="users">${users || (s.rotating && !revoked ? '<span class="empty">nobody inside our network has used the old key in the last 60 s</span>' : "")}</div>
+      ${s.fence ? `<div class="fencebox"><b>FENCED</b> old v${s.old} accepted only from ${esc(s.fence.join(", "))}</div>` : ""}
+      ${Object.entries(s.outside || {}).map(([src, n]) =>
+        `<div class="outsidebox"><b>OUTSIDE USE</b> ${esc(src)}: ${n.refused} refused${n.accepted ? `, ${n.accepted} accepted before the fence` : ""} (last 60 s)</div>`).join("")}`;
   }).join("<hr style='border:0;border-top:1px solid var(--line);margin:16px 0'>");
 }
 
@@ -180,7 +185,8 @@ function renderServices(r) {
   const sec = Object.fromEntries(r.secrets.map(s => [s.path, s]));
   $("services").innerHTML = "<div class='tablewrap'><table><tr><th>Service</th><th>Secret</th><th>Key</th><th>State</th></tr>" + r.services.map(s => {
     const sc = sec[s.secret_path] || {}; const cls = s.broken ? "v-bad" : (s.version === sc.new ? "v-new" : "v-old");
-    const state = !s.running ? `<span class="muted">${r.running ? "not running" : "stopped (run ended)"}</span>` : (s.broken ? '<span class="v-bad">BROKEN (key revoked)</span>' : "ok");
+    const state = s.role === "intruder" ? `<span class="v-bad">attacker at ${esc(s.source || "?")}</span>` :
+      (!s.running ? `<span class="muted">${r.running ? "not running" : "stopped (run ended)"}</span>` : (s.broken ? '<span class="v-bad">BROKEN (key revoked)</span>' : "ok"));
     return `<tr><td>${esc(s.name)}</td><td class="muted">${esc(s.secret_path)}</td><td class="${cls}">v${s.version}</td><td>${state}</td></tr>`;
   }).join("") + "</table></div>";
 }

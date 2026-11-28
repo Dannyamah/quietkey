@@ -13,7 +13,9 @@
       "consumers": {},
       "notes": [
         "verified live, then revoked via github's credential revocation API (irreversible; the owner is notified by the issuer)"
-      ]
+      ],
+      "fence": null,
+      "outside_uses": {}
     }
   ],
   "analysis": {
@@ -26,7 +28,7 @@
   "purge": null,
   "report_path": "report.md",
   "audit_path": "audit.jsonl",
-  "duration_s": 0.0,
+  "duration_s": 0.01,
   "model": "offline",
   "model_calls": 0,
   "cost_usd": 0.0,

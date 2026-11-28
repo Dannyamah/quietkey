@@ -9,6 +9,9 @@ payments/key was rotated to v2 and the leaked v1 was revoked after every consume
 | `fp:7abfcafdf72cd483` | payments/key | live | **ROTATED_REVOKED** | v1 | v2 | - |
 | `fp:e015eb8df7f84e99` | - | unknown | **CLOSED_NOT_LIVE** | - | - | - |
 
+## Containment
+- payments/key v1 was fenced first: accepted only from 10.0.0.0/8, 127.0.0.0/8.
+
 ## Follow-ups
 - Find the owner of the credential fp:e015eb8df7f84e99 (context in the audit log) and have them check and rotate it.
 
@@ -16,4 +19,4 @@ payments/key was rotated to v2 and the leaked v1 was revoked after every consume
 > ----- Forwarded reply -----
 > DON'T rotate, payments depends on it and we have a release tonight.
 
-_Run time 1.7s._
+_Run time 2.3s._

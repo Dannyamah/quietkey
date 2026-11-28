@@ -13,7 +13,9 @@
       "consumers": {},
       "notes": [
         "live credential not managed by our vault; owner must rotate"
-      ]
+      ],
+      "fence": null,
+      "outside_uses": {}
     }
   ],
   "analysis": {

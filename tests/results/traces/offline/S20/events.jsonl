@@ -1,9 +1,10 @@
-{"t": 0.0, "ts": 1795886759.357165, "step": "intake", "msg": "1 candidate secret(s): fp:b779fbf633420631"}
-{"t": 0.0, "ts": 1795886759.358401, "step": "probe", "msg": "fp:b779fbf633420631 -> live (db/main v1)"}
-{"t": 0.0, "ts": 1795886759.359222, "step": "discover", "msg": "db/main: inventory consumers ['api']; UNPARSEABLE configs ['legacy']"}
-{"t": 0.0, "ts": 1795886759.360897, "step": "issue", "msg": "db/main: new version v2 (fp:8776f1d8c5defbb8); old v1 stays valid"}
-{"t": 0.07, "ts": 1795886759.42523, "step": "rollout", "msg": "api -> v2: healthy"}
-{"t": 0.07, "ts": 1795886759.4253151, "step": "observe", "msg": "db/main v1: watching access log, need 1.5s of silence (hold already certain; collecting stragglers)"}
-{"t": 1.63, "ts": 1795886760.984152, "step": "observe", "msg": "old key still used by ['legacy']"}
-{"t": 1.63, "ts": 1795886760.9846442, "step": "HOLD", "msg": "db/main v1 kept valid; stragglers: legacy (unknown consumer (config unparseable))"}
-{"t": 1.63, "ts": 1795886760.9867918, "step": "decision", "msg": "ROTATED_HELD  (report: inc-S20.md, leak check: pass)"}
+{"t": 0.0, "ts": 1795898565.686542, "step": "intake", "msg": "1 candidate secret(s): fp:b779fbf633420631"}
+{"t": 0.0, "ts": 1795898565.687636, "step": "probe", "msg": "fp:b779fbf633420631 -> live (db/main v1)"}
+{"t": 0.0, "ts": 1795898565.690261, "step": "discover", "msg": "db/main: inventory consumers ['api']; UNPARSEABLE configs ['legacy']"}
+{"t": 0.01, "ts": 1795898565.691457, "step": "fence", "msg": "db/main v1 now accepted only from 10.0.0.0/8, 127.0.0.0/8; the leaked copy no longer works from anywhere else"}
+{"t": 0.01, "ts": 1795898565.692568, "step": "issue", "msg": "db/main: new version v2 (fp:26960eec30bed654); old v1 stays valid"}
+{"t": 0.07, "ts": 1795898565.758899, "step": "rollout", "msg": "api -> v2: healthy"}
+{"t": 0.07, "ts": 1795898565.75898, "step": "observe", "msg": "db/main v1: watching access log, need 1.5s of silence inside our network (hold already certain; collecting stragglers)"}
+{"t": 1.63, "ts": 1795898567.3176582, "step": "observe", "msg": "old key still used by ['legacy']"}
+{"t": 1.63, "ts": 1795898567.318369, "step": "HOLD", "msg": "db/main v1 kept valid; v1 stays fenced to 10.0.0.0/8, 127.0.0.0/8; stragglers: legacy (unknown consumer (config unparseable))"}
+{"t": 1.63, "ts": 1795898567.320517, "step": "decision", "msg": "ROTATED_HELD  (report: inc-S20.md, leak check: pass)"}

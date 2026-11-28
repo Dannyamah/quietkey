@@ -1,0 +1,46 @@
+{
+  "incident_id": "inc-S28",
+  "overall": "ROTATED_HELD",
+  "outcomes": [
+    {
+      "fp": "fp:ad08430cc46b1d09",
+      "decision": "ROTATED_HELD",
+      "liveness": "live",
+      "path": "db/main",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {
+        "nightly-cron": "used old key 8x in the last 1.5s (last 0.0s ago); not in inventory"
+      },
+      "consumers": {
+        "api": "v2",
+        "reports": "v2",
+        "nightly-cron": "v1",
+        "intruder": "v1"
+      },
+      "notes": [],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {
+        "203.0.113.7": 12
+      }
+    }
+  ],
+  "analysis": {
+    "channel": "web_page",
+    "summary": "heuristic analysis (no model)",
+    "claims": [],
+    "source": "heuristic",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 4.28,
+  "model": "offline",
+  "model_calls": 0,
+  "cost_usd": 0.0,
+  "leak_check": "pass"
+}

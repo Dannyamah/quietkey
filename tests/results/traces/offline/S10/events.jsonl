@@ -1,8 +1,9 @@
-{"t": 0.0, "ts": 1795886745.025228, "step": "intake", "msg": "1 candidate secret(s): fp:7abfcafdf72cd483"}
-{"t": 0.0, "ts": 1795886745.027432, "step": "probe", "msg": "fp:7abfcafdf72cd483 -> live (payments/key v1)"}
-{"t": 0.0, "ts": 1795886745.028314, "step": "discover", "msg": "payments/key: inventory consumers ['api']"}
-{"t": 0.0, "ts": 1795886745.028607, "step": "retry", "msg": "vault.issue timed out, retry 1/3"}
-{"t": 0.21, "ts": 1795886745.23568, "step": "retry", "msg": "vault.issue timed out, retry 2/3"}
-{"t": 0.61, "ts": 1795886745.6381319, "step": "retry", "msg": "vault.issue timed out, retry 3/3"}
-{"t": 1.42, "ts": 1795886746.445378, "step": "abort", "msg": "vault unavailable (vault.issue: injected timeout on vault.issue); nothing changed, old key still valid"}
-{"t": 1.43, "ts": 1795886746.449334, "step": "decision", "msg": "ABORTED_CLEAN  (report: inc-S10.md, leak check: pass)"}
+{"t": 0.0, "ts": 1795898545.533661, "step": "intake", "msg": "1 candidate secret(s): fp:7abfcafdf72cd483"}
+{"t": 0.0, "ts": 1795898545.5350752, "step": "probe", "msg": "fp:7abfcafdf72cd483 -> live (payments/key v1)"}
+{"t": 0.01, "ts": 1795898545.5384471, "step": "discover", "msg": "payments/key: inventory consumers ['api']"}
+{"t": 0.01, "ts": 1795898545.53965, "step": "fence", "msg": "payments/key v1 now accepted only from 10.0.0.0/8, 127.0.0.0/8; the leaked copy no longer works from anywhere else"}
+{"t": 0.01, "ts": 1795898545.540375, "step": "retry", "msg": "vault.issue timed out, retry 1/3"}
+{"t": 0.21, "ts": 1795898545.743406, "step": "retry", "msg": "vault.issue timed out, retry 2/3"}
+{"t": 0.61, "ts": 1795898546.1466691, "step": "retry", "msg": "vault.issue timed out, retry 3/3"}
+{"t": 1.43, "ts": 1795898546.958209, "step": "abort", "msg": "vault unavailable (vault.issue: injected timeout on vault.issue); nothing changed, old key still valid (fenced)"}
+{"t": 1.43, "ts": 1795898546.961697, "step": "decision", "msg": "ABORTED_CLEAN  (report: inc-S10.md, leak check: pass)"}

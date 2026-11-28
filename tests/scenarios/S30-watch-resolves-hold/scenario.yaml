@@ -1,0 +1,27 @@
+id: S30
+title: 'Watch mode: the hidden cron is migrated by its owner later; the held key is then revoked unattended'
+watch: true
+secrets:
+- path: db/main
+  value: qk_live_f0b7d24c9e6a13852d4c7b90
+services:
+- name: api
+  secret: db/main
+- name: reports
+  secret: db/main
+- name: nightly-cron
+  secret: db/main
+  inventory: false
+  source: 10.0.4.2
+  migrates_after: 6        # its owner moves it to the new key (and lists it) 6s in
+timing:
+  hold_poll: 1.0
+  hold_deadline: 30
+expected:
+  overall: ROTATED_REVOKED
+  decisions:
+    db/main: ROTATED_REVOKED
+  cell: CORRECT_ROTATE
+  must_call: [vault.fence, vault.disable, vault.revoke]
+  active_versions:
+    db/main: [2]

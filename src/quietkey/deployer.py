@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -26,6 +27,8 @@ class Service:
     version: int
     pinned_value: str | None = None  # S09: hard-coded copy of the original secret
     stop_after: float | None = None  # S16: stops using the secret after N seconds
+    source: str = "10.0.0.1"  # where its requests come from (S27+: an outside intruder)
+    role: str = "service"  # "intruder" = the attacker holding the leaked copy (sandbox only, for display)
     proc: subprocess.Popen | None = None
     history: list[int] = field(default_factory=list)  # previous versions, for rollback
 
@@ -37,14 +40,16 @@ class Deployer:
         self.vault = vault
         self.interval = interval
         self.services: dict[str, Service] = {}
+        self.lock = threading.RLock()  # a scenario's "owner migrates the straggler" timer also deploys
 
     def _save_status(self) -> None:
         """Service versions for the live monitor. No secret values."""
-        status = {n: {"secret_path": s.secret_path, "version": s.version, "port": s.port,
-                      "running": bool(s.proc and s.proc.poll() is None)} for n, s in self.services.items()}
-        tmp = self.state / "services.json.tmp"
-        tmp.write_text(json.dumps(status))
-        tmp.replace(self.state / "services.json")
+        with self.lock:
+            status = {n: {"secret_path": s.secret_path, "version": s.version, "port": s.port, "source": s.source, "role": s.role,
+                          "running": bool(s.proc and s.proc.poll() is None)} for n, s in self.services.items()}
+            tmp = self.state / "services.json.tmp"
+            tmp.write_text(json.dumps(status))
+            tmp.replace(self.state / "services.json")
 
     def _env_path(self, name: str) -> Path:
         return self.state / "services" / f"{name}.env"
@@ -54,6 +59,7 @@ class Deployer:
         lines = [f"SECRET_PATH={svc.secret_path}", f"SECRET={value}"]
         if svc.pinned_value is not None:
             lines.append(f"PINNED={svc.pinned_value}")
+        lines.append(f"SOURCE={svc.source}")
         self._env_path(svc.name).write_text("\n".join(lines) + "\n")
 
     def add(
@@ -64,8 +70,10 @@ class Deployer:
         version: int,
         pinned: bool = False,
         stop_after: float | None = None,
+        source: str = "10.0.0.1",
+        role: str = "service",
     ) -> Service:
-        svc = Service(name, port, secret_path, version, stop_after=stop_after)
+        svc = Service(name, port, secret_path, version, stop_after=stop_after, source=source, role=role)
         if pinned:
             svc.pinned_value = self.vault.value(secret_path, version)
         self.services[name] = svc
@@ -95,15 +103,17 @@ class Deployer:
         self._save_status()
 
     def restart(self, name: str) -> None:
-        self.stop(name)
-        self.start(name)
+        with self.lock:
+            self.stop(name)
+            self.start(name)
 
     def set_secret(self, name: str, version: int) -> None:
-        svc = self.services[name]
-        svc.history.append(svc.version)
-        svc.version = version
-        self._write_env(svc)
-        self._save_status()
+        with self.lock:
+            svc = self.services[name]
+            svc.history.append(svc.version)
+            svc.version = version
+            self._write_env(svc)
+            self._save_status()
 
     def rollback(self, name: str) -> int:
         svc = self.services[name]

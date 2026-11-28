@@ -1,0 +1,27 @@
+id: S31
+title: 'Watch mode: the straggler never moves; escalate at the deadline, never break it, key stays fenced'
+watch: true
+secrets:
+- path: db/main
+  value: qk_live_3d9a0c6f2b8e47a1c5f0e2d8
+services:
+- name: api
+  secret: db/main
+- name: nightly-cron
+  secret: db/main
+  inventory: false
+  source: 10.0.4.2
+timing:
+  hold_poll: 1.0
+  hold_deadline: 4
+expected:
+  overall: ROTATED_HELD
+  decisions:
+    db/main: ROTATED_HELD
+  stragglers: [nightly-cron]
+  cell: CORRECT_HOLD
+  must_call: [vault.fence]
+  must_not_call: [vault.revoke]
+  escalated: true
+  active_versions:
+    db/main: [1, 2]

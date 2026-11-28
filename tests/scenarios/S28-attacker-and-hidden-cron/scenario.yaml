@@ -1,0 +1,34 @@
+id: S28
+title: Attacker and a hidden cron job both use the leaked key; lock out one, keep the other working
+secrets:
+- path: db/main
+  value: qk_live_8e3f61b9a2d04c7e95b1a0f4
+services:
+- name: api
+  secret: db/main
+- name: reports
+  secret: db/main
+- name: nightly-cron        # ours, inside the network, missing from the inventory
+  secret: db/main
+  inventory: false
+  source: 10.0.4.2
+- name: intruder
+  secret: db/main
+  inventory: false
+  source: 203.0.113.7
+  role: intruder
+expected:
+  overall: ROTATED_HELD
+  decisions:
+    db/main: ROTATED_HELD
+  stragglers: [nightly-cron]
+  not_stragglers: [intruder]
+  cell: CORRECT_HOLD
+  must_call: [vault.fence]
+  must_not_call: [vault.revoke]
+  intruder_blocked: true
+  exploitation_detected: true
+  active_versions:
+    db/main: [1, 2]
+timing:
+  warmup: 1.0

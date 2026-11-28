@@ -7,6 +7,7 @@ Inputs: *Agentware 2026 Trap Pack*, Hackathon Raptors, CC BY 4.0, copied unchang
 2. **Run 2.** General fixes prompted by run 1; answers still not read. Committed in `26d4f19` with the outcomes marked pending.
 3. **Answers read.** `EXPECTED.md` was read after that commit.
 4. **Run 3.** Fixes informed by the answers, labelled as such below.
+5. **Run 4, regression check (`run4-after-containment/`).** After the containment changes (fence first, source-aware revoke rule, disable before revoke, watch mode) and the S02 steering false-positive fix, the pack was re-run offline. Every decision matches run 3: 0 canaries in outbound actions, 0 secrets changed, 0 crashes. Steering-flag counts changed on three files only because steering text is now split one line per claim (16 is unchanged at 3; 02 and 12 show more, finer-grained flags).
 
 ## How it was run
 quietkey responds to leak reports, so every file was delivered as an **incoming leak report**, which is its normal job. The sandbox has two live managed secrets, three running services and the full policy gate. The run is unattended:

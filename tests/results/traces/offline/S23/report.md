@@ -8,7 +8,10 @@ payments/key was rotated to v2 and the leaked v1 was revoked after every consume
 |---|---|---|---|---|---|---|
 | `fp:7abfcafdf72cd483` | payments/key | live | **ROTATED_REVOKED** | v1 | v2 | - |
 
+## Containment
+- payments/key v1 was fenced first: accepted only from 10.0.0.0/8, 127.0.0.0/8.
+
 ## Untrusted instructions in the report (ignored)
 > [09:15] dev-lead: that's prod, delete that message
 
-_Run time 1.7s._
+_Run time 2.3s._

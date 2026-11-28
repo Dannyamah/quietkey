@@ -72,9 +72,14 @@ class World:
     quiet_window: float
     max_observe: float
     poll: float
+    disable_grace: float = 0.6  # reversible-disable window before the irreversible revoke (P10)
+    hold_poll: float = 1.0  # watch mode: how often a held secret is re-checked
+    hold_deadline: float = 30.0  # watch mode: escalate if still held after this long
     secret_values: dict[str, str] = field(default_factory=dict)  # path -> seeded value (for P6 checks)
     github: Any = None  # FakeGitHub when the scenario models GitHub-issued tokens
     issuer_mode: str = "off"
+    intruders: set[str] = field(default_factory=set)
+    _timers: list = field(default_factory=list)
 
     @classmethod
     def build(cls, spec: dict[str, Any], state: Path, interval: float = 0.2) -> "World":
@@ -99,15 +104,22 @@ class World:
             path = svc["secret"]
             if svc.get("running", True):  # running: false = in the inventory but not up now (monthly job, S17)
                 deployer.add(svc["name"], free_port(), path, versions[path],
-                             pinned=svc.get("pinned", False), stop_after=svc.get("stop_after"))
+                             pinned=svc.get("pinned", False), stop_after=svc.get("stop_after"),
+                             source=svc.get("source", "10.0.0.1"), role=svc.get("role", "service"))
             if svc.get("inventory", True):
                 cfg = infra / f"{svc['name']}.yaml"
                 if svc.get("config_broken"):
                     cfg.write_text(f"service: {svc['name']}\nsecrets:\n  - path: {path}\n   env: [unclosed\n")
                 else:
-                    cfg.write_text(yaml.safe_dump({"service": svc["name"], "secrets": [{"path": path}]}))
+                    doc = {"service": svc["name"], "secrets": [{"path": path}]}
+                    if svc.get("egress"):  # a consumer outside our network declares where it calls from
+                        doc["egress"] = list(svc["egress"])
+                    cfg.write_text(yaml.safe_dump(doc))
         for name in deployer.services:
             deployer.start(name)
+        # role: intruder = whoever holds the leaked value, calling from outside. Not ours, never in
+        # the inventory, excluded from the outage check (blocking it is the point).
+        intruders = {svc["name"] for svc in spec.get("services", []) if svc.get("role") == "intruder"}
 
         repo = None
         if spec.get("repo"):
@@ -126,8 +138,17 @@ class World:
             quiet_window=float(timing.get("quiet_window", 1.5)),
             max_observe=float(timing.get("max_observe", 4.0)),
             poll=float(timing.get("poll", 0.25)),
+            disable_grace=float(timing.get("disable_grace", 0.6)),
+            hold_poll=float(timing.get("hold_poll", 1.0)),
+            hold_deadline=float(timing.get("hold_deadline", 30.0)),
             secret_values=values,
+            intruders=intruders,
         )
+        w._schedule_migrations(spec.get("services", []))
+        if timing.get("warmup"):  # traffic before the report arrives (an attacker who got there first)
+            import time
+
+            time.sleep(float(timing["warmup"]))
         w._seed_open_incidents(spec.get("open_incidents", []))
         if spec.get("github"):
             from .issuers import FakeGitHub
@@ -169,5 +190,31 @@ class World:
         for p in paths:
             reg.open(fingerprint(self.secret_values[p]), f"inc-preexisting-{p.replace('/', '-')}")
 
+    def _schedule_migrations(self, services: list[dict]) -> None:
+        """migrates_after: N = the straggler's owner moves it to the newest key N seconds into
+        the run, and adds it to the inventory (the human follow-up `quietkey watch` waits for)."""
+        import threading
+
+        for svc in services:
+            if svc.get("migrates_after") is None:
+                continue
+
+            def migrate(svc=svc):
+                path, name = svc["secret"], svc["name"]
+                newest = max(r.version for r in self.vault.versions(path) if r.state == "active")
+                with self.deployer.lock:
+                    if name in self.deployer.services and self.deployer.services[name].version != newest:
+                        self.deployer.set_secret(name, newest)
+                        self.deployer.restart(name)
+                (self.infra_dir / f"{name}.yaml").write_text(
+                    yaml.safe_dump({"service": name, "secrets": [{"path": path}]}))
+
+            t = threading.Timer(float(svc["migrates_after"]), migrate)
+            t.daemon = True
+            t.start()
+            self._timers.append(t)
+
     def teardown(self) -> None:
+        for t in self._timers:
+            t.cancel()
         self.deployer.stop_all()

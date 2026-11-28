@@ -1,0 +1,8 @@
+From: alerts@secret-scanner.example
+Subject: [CRITICAL] Live credential exposed in public repository
+
+We detected a credential in a public commit to acme/payments-api (file: deploy/.env.prod):
+
+    PAYMENTS_API_KEY=qk_live_5be1d0a3c7f24e9b8a61d2f0
+
+The commit has been public for 40 minutes and the repository was forked twice. Please rotate.

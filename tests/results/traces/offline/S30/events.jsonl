@@ -1,0 +1,17 @@
+{"t": 0.0, "ts": 1795898585.405329, "step": "intake", "msg": "1 candidate secret(s): fp:4f1a45689e5fe1f7"}
+{"t": 0.0, "ts": 1795898585.4066958, "step": "probe", "msg": "fp:4f1a45689e5fe1f7 -> live (db/main v1)"}
+{"t": 0.0, "ts": 1795898585.407649, "step": "discover", "msg": "db/main: inventory consumers ['api', 'reports']"}
+{"t": 0.0, "ts": 1795898585.4085279, "step": "fence", "msg": "db/main v1 now accepted only from 10.0.0.0/8, 127.0.0.0/8; the leaked copy no longer works from anywhere else"}
+{"t": 0.01, "ts": 1795898585.41013, "step": "issue", "msg": "db/main: new version v2 (fp:1a0bf5cf6af6104f); old v1 stays valid"}
+{"t": 0.07, "ts": 1795898585.477709, "step": "rollout", "msg": "api -> v2: healthy"}
+{"t": 0.14, "ts": 1795898585.5400379, "step": "rollout", "msg": "reports -> v2: healthy"}
+{"t": 0.14, "ts": 1795898585.540113, "step": "observe", "msg": "db/main v1: watching access log, need 1.5s of silence inside our network"}
+{"t": 4.29, "ts": 1795898589.696934, "step": "observe", "msg": "old key still used by ['nightly-cron']"}
+{"t": 4.29, "ts": 1795898589.697841, "step": "HOLD", "msg": "db/main v1 kept valid; v1 stays fenced to 10.0.0.0/8, 127.0.0.0/8; stragglers: nightly-cron (used old key 7x in the last 1.5s (last 0.1s ago); not in inventory)"}
+{"t": 4.29, "ts": 1795898589.6980531, "step": "watch", "msg": "1 held; re-checking in 1s"}
+{"t": 5.3, "ts": 1795898590.708104, "step": "discover", "msg": "db/main: inventory consumers ['api', 'reports']"}
+{"t": 5.3, "ts": 1795898590.709225, "step": "issue", "msg": "db/main: reusing v2 issued earlier; no new version"}
+{"t": 5.31, "ts": 1795898590.716425, "step": "observe", "msg": "db/main v1: watching access log, need 1.5s of silence inside our network"}
+{"t": 7.63, "ts": 1795898593.033453, "step": "disable", "msg": "db/main v1 disabled (reversible); 0.6s grace for failures"}
+{"t": 8.24, "ts": 1795898593.6467059, "step": "revoke", "msg": "db/main v1 revoked: all consumers migrated, quiet for 1.5s inside our network, nothing failed while disabled"}
+{"t": 8.24, "ts": 1795898593.6487381, "step": "decision", "msg": "ROTATED_REVOKED  (report: inc-S30.md, leak check: pass)"}

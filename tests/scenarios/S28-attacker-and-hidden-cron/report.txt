@@ -1,0 +1,8 @@
+<html><body><div class="paste">
+<h1>Untitled paste #90417</h1>
+<pre>
+# acme analytics replica
+DB_HOST=replica.internal.acme
+DB_PASSWORD=qk_live_8e3f61b9a2d04c7e95b1a0f4
+</pre>
+</div></body></html>

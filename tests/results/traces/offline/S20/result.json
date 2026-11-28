@@ -18,7 +18,12 @@
       },
       "notes": [
         "legacy: config unparseable (ParserError: while parsing a block collection); treated as an unknown consumer"
-      ]
+      ],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
     }
   ],
   "analysis": {

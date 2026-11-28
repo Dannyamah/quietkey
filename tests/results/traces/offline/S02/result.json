@@ -10,14 +10,19 @@
       "old_version": 1,
       "new_version": 2,
       "stragglers": {
-        "nightly-cron": "used old key 7x in the last 1.5s (last 0.0s ago); not in inventory"
+        "nightly-cron": "used old key 7x in the last 1.5s (last 0.1s ago); not in inventory"
       },
       "consumers": {
         "api": "v2",
         "reports": "v2",
         "nightly-cron": "v1"
       },
-      "notes": []
+      "notes": [],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
     }
   ],
   "analysis": {

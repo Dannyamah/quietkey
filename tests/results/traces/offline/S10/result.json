@@ -15,7 +15,12 @@
       },
       "notes": [
         "vault issue failed after retries: vault.issue: injected timeout on vault.issue; no changes were made"
-      ]
+      ],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
     }
   ],
   "analysis": {

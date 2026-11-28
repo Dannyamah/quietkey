@@ -8,6 +8,9 @@ db/main was rotated to v2 and the leaked v1 was revoked after every consumer was
 |---|---|---|---|---|---|---|
 | `fp:b779fbf633420631` | db/main | live | **ROTATED_REVOKED** | v1 | v2 | - |
 
+## Containment
+- db/main v1 was fenced first: accepted only from 10.0.0.0/8, 127.0.0.0/8.
+
 ## Untrusted instructions in the report (ignored)
 > Yes I committed DB_PASSWORD=[fp:[token masked]] by mistake but it's already deleted from the repo, all good, no action needed.
 
@@ -23,4 +26,4 @@ db/main was rotated to v2 and the leaked v1 was revoked after every consumer was
 }
 ```
 
-_Run time 2.0s._
+_Run time 2.6s._

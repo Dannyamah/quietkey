@@ -23,6 +23,7 @@ from urllib.parse import parse_qs, urlparse
 
 from .audit import verify
 from .monitor_page import PAGE
+from .network import INTERNAL, inside
 from .probe import PROBE_CONSUMER
 from .report import defang
 from .vault import FakeVault
@@ -101,9 +102,16 @@ def _run_state(d: Path) -> dict[str, Any]:
             new = versions[-1] if len(versions) >= 2 else None
             series: dict[int, list[int]] = {v.version: [0] * WINDOW_S for v in versions}
             on_old: dict[str, float] = {}
-            for p, ver, consumer, ts in rows:
+            fence = vault.fence_of(path, old.version)
+            boundary = fence or list(INTERNAL)
+            outside: dict[str, dict[str, int]] = {}  # source -> {"accepted": n, "refused": n}
+            for p, ver, consumer, ts, source, ok in rows:
                 if p != path:
                     continue
+                if ver == old.version and not inside(source, boundary):
+                    o = outside.setdefault(source, {"accepted": 0, "refused": 0})
+                    o["accepted" if ok else "refused"] += 1
+                    continue  # outside traffic is the attacker's, not usage of ours
                 i = min(WINDOW_S - 1, max(0, int(ts - (now - WINDOW_S))))
                 series.setdefault(ver, [0] * WINDOW_S)[i] += 1
                 if ver == old.version:
@@ -120,15 +128,18 @@ def _run_state(d: Path) -> dict[str, Any]:
                 "quiet_for": None if last_old is None else round(now - last_old, 2),
                 "old_users": {c: round(now - ts, 1) for c, ts in sorted(on_old.items())},
                 "rotating": new is not None,
+                "fence": fence, "outside": outside,
             })
 
     states = {(s["path"], v["version"]): v["state"] for s in secrets_out for v in s["versions"]}
     svc_out = []
     for name, s in sorted(services.items()):
         st = states.get((s["secret_path"], s["version"]), "unknown")
+        intruder = s.get("role") == "intruder"
         svc_out.append({"name": name, "secret_path": s["secret_path"], "version": s["version"],
-                        "running": s["running"], "key_state": st,
-                        "broken": s["running"] and st == "revoked"})
+                        "running": s["running"], "key_state": st, "role": s.get("role", "service"),
+                        "source": s.get("source"),
+                        "broken": s["running"] and st in ("revoked", "disabled") and not intruder})
 
     audit_path = d / "audit" / f"{inc}.jsonl"
     entries = _read_jsonl(audit_path, limit=100000)

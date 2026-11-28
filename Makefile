@@ -1,19 +1,18 @@
 .PHONY: setup test demo eval ablations record monitor demo-live trap-pack baseline baseline-record baseline-selftest clean
 
 PY := .venv/bin
-ABLATIONS := no-quiet-window log-only inventory-only
+ABLATIONS := no-quiet-window log-only inventory-only count-outside-use no-fence
 
-setup:
-	uv venv --python 3.12 .venv
-	uv pip install --python .venv -e ".[dev,llm]"
+setup:  # uv if installed, else Python 3.11+ venv
+	sh scripts/setup.sh
 
 test:
 	$(PY)/pytest -q
 
-# Two headline runs: a hidden consumer forces a hold; an injected "just a test key" is ignored.
+# Two headline runs: attacker fenced out while a hidden consumer forces a hold; an injected "just a test key" is ignored.
 # Uses recorded real-model responses when cassettes/ has them, otherwise the offline analyzer.
 demo:
-	@for s in S02 S03; do \
+	@for s in S28 S03; do \
 	  if [ -f cassettes/$$s.json ]; then $(PY)/quietkey run $$s --model replay; \
 	  else $(PY)/quietkey run $$s; fi; echo; done
 
@@ -21,9 +20,9 @@ demo:
 monitor:
 	$(PY)/quietkey monitor --open
 
-# For the video: S02 with a 15 s quiet window, monitor opened, waits for Enter
+# For the video: S28 (attacker + hidden cron) with a 15 s quiet window, monitor opened, waits for Enter
 demo-live:
-	$(PY)/quietkey run S02 --monitor --open --wait --quiet-window 15
+	$(PY)/quietkey run S28 --monitor --open --wait --quiet-window 15
 
 eval:
 	$(PY)/quietkey eval

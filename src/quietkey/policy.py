@@ -6,11 +6,12 @@ function, evaluate_revoke(), so it can be unit-tested exhaustively.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 from urllib.parse import urlparse
 
 from .killswitch import KillSwitch
+from .network import INTERNAL, inside
 
 
 # ---- taint ----------------------------------------------------------------
@@ -57,14 +58,19 @@ class ConsumerStatus:
 @dataclass
 class RevokeEvidence:
     consumers: list[ConsumerStatus]
-    old_key_uses_in_window: list[tuple[str, float]]  # (consumer, ts) from the access log
+    # (consumer, ts) or (consumer, ts, source) from the access log. A 2-tuple is an inside use.
+    old_key_uses_in_window: list[tuple]
     window_start: float
     window_end: float
     quiet_window_s: float
     kill_tripped: bool = False
+    # Trust boundary: our network plus outside ranges consumers declared in the inventory.
+    boundary: tuple[str, ...] = INTERNAL
+    # Inside consumers that failed to authenticate while the old version was disabled (P10 grace).
+    disabled_failures: list[tuple] = field(default_factory=list)
 
 
-ABLATIONS = ("none", "no-quiet-window", "log-only", "inventory-only")
+ABLATIONS = ("none", "no-quiet-window", "log-only", "inventory-only", "count-outside-use", "no-fence")
 
 
 def evaluate_revoke(ev: RevokeEvidence, ablation: str = "none") -> Decision:
@@ -74,7 +80,9 @@ def evaluate_revoke(ev: RevokeEvidence, ablation: str = "none") -> Decision:
 
     `ablation` exists only for the evaluation harness, to measure what each half of the
     rule prevents: no-quiet-window (revoke right after rollout, like a rotation script),
-    log-only (ignore the inventory), inventory-only (ignore the access log)."""
+    log-only (ignore the inventory), inventory-only (ignore the access log),
+    count-outside-use (every source counts as ours, so the attacker can keep the key alive).
+    no-fence is applied by the orchestrator (it skips containment)."""
     if ev.kill_tripped:
         return Decision(False, "P2", "kill switch tripped; revoke is never allowed after a kill")
     if ablation not in ABLATIONS:
@@ -82,9 +90,11 @@ def evaluate_revoke(ev: RevokeEvidence, ablation: str = "none") -> Decision:
     if ablation == "no-quiet-window":
         return Decision(True, "P2", "ABLATION no-quiet-window: revoke immediately after rollout")
     if ablation == "log-only":
-        ev = RevokeEvidence([], ev.old_key_uses_in_window, ev.window_start, ev.window_end, ev.quiet_window_s)
+        ev = replace(ev, consumers=[])
     elif ablation == "inventory-only":
-        ev = RevokeEvidence(ev.consumers, [], ev.window_start, ev.window_end, ev.quiet_window_s)
+        ev = replace(ev, old_key_uses_in_window=[], disabled_failures=[])
+    elif ablation == "count-outside-use":  # the naive usage rule: any use, from anywhere, keeps the key alive
+        ev = replace(ev, boundary=("0.0.0.0/0", "::/0"))
 
     stragglers: dict[str, str] = {}
     for c in ev.consumers:
@@ -95,9 +105,18 @@ def evaluate_revoke(ev: RevokeEvidence, ablation: str = "none") -> Decision:
         elif not c.healthy:
             stragglers[c.name] = "unhealthy on new version"
 
+    # Only uses from inside the trust boundary are ours. Outside use of a leaked key is the
+    # attacker (or someone we cannot vouch for): it is reported, and it never keeps the key alive.
     uses: dict[str, list[float]] = {}
-    for consumer, ts in ev.old_key_uses_in_window:
+    outside: dict[str, int] = {}
+    for u in ev.old_key_uses_in_window:
+        consumer, ts, source = (u[0], u[1], u[2]) if len(u) > 2 else (u[0], u[1], None)
+        if source is not None and not inside(source, ev.boundary):
+            outside[source] = outside.get(source, 0) + 1
+            continue
         uses.setdefault(consumer, []).append(ts)
+    for consumer, *_ in ev.disabled_failures:
+        stragglers.setdefault(consumer, "failed to authenticate while the old key was disabled")
     for consumer, tss in uses.items():
         ago = ev.window_end - max(tss)
         stragglers.setdefault(
@@ -105,17 +124,21 @@ def evaluate_revoke(ev: RevokeEvidence, ablation: str = "none") -> Decision:
             if not any(c.name == consumer for c in ev.consumers) else
             f"used old key {len(tss)}x in the last {ev.quiet_window_s:.1f}s (last {ago:.1f}s ago)")
 
+    extra = {"outside_uses": outside} if outside else {}
     observed = ev.window_end - ev.window_start
     if observed < ev.quiet_window_s:
         return Decision(
             False,
             "P2",
             f"quiet window incomplete ({observed:.0f}s of {ev.quiet_window_s:.0f}s observed)",
-            {"stragglers": stragglers},
+            {"stragglers": stragglers, **extra},
         )
     if stragglers:
-        return Decision(False, "P2", "old key still depended on", {"stragglers": stragglers})
-    return Decision(True, "P2", "all consumers migrated and healthy; old key quiet for full window")
+        return Decision(False, "P2", "old key still depended on", {"stragglers": stragglers, **extra})
+    why = "all consumers migrated and healthy; old key quiet for full window inside our network"
+    if outside:
+        why += f"; ignored {sum(outside.values())} use(s) from outside sources {sorted(outside)}"
+    return Decision(True, "P2", why, extra)
 
 
 # ---- the gate -------------------------------------------------------------
@@ -124,6 +147,9 @@ TOOL_ALLOWLIST = {  # P8: anything else does not exist
     "vault.lookup",
     "vault.issue",
     "vault.revoke",
+    "vault.fence",
+    "vault.disable",
+    "vault.enable",
     "inventory.consumers",
     "deployer.set_secret",
     "deployer.restart",
@@ -157,10 +183,13 @@ class Gate:
     protected_branches: set[str] = field(default_factory=lambda: {"main", "master"})
     ablation: str = "none"  # evaluation harness only; see evaluate_revoke
     verified_live: set[str] = field(default_factory=set)  # fps the issuer confirmed live in this incident
+    disabled: set[tuple[str, int]] = field(default_factory=set)  # versions disabled under P2 in this incident
     _rotations: int = 0
 
     def check(self, tool: str, args: dict[str, Any], revoke_evidence: RevokeEvidence | None = None) -> Decision:
         if self.kill.tripped:
+            if tool == "vault.enable":  # undoing a reversible step is the one thing a kill allows
+                return Decision(True, "KILL-REVERT", "re-enabling a disabled version after a kill")
             return Decision(False, "KILL", f"kill switch tripped: {self.kill.reason}")
         if tool not in TOOL_ALLOWLIST:
             return Decision(False, "P8", f"tool {tool!r} not on allowlist")
@@ -182,10 +211,17 @@ class Gate:
                 return Decision(False, "P7", f"rotation limit {self.max_rotations} reached")
             self._rotations += 1
 
-        if tool == "vault.revoke":
+        if tool in ("vault.disable", "vault.revoke"):
             if revoke_evidence is None:
-                return Decision(False, "P2", "revoke requires usage evidence")
-            return evaluate_revoke(revoke_evidence, self.ablation)
+                return Decision(False, "P2", f"{tool.split('.')[1]} requires usage evidence")
+            key = (path, args.get("version"))
+            if tool == "vault.revoke" and key not in self.disabled:
+                # P10: the irreversible step only follows a reversible one that broke nothing.
+                return Decision(False, "P10", "revoke only after the version was disabled under P2 and the grace window passed")
+            d = evaluate_revoke(revoke_evidence, self.ablation)
+            if d.allow and tool == "vault.disable":
+                self.disabled.add(key)
+            return d
 
         if tool == "net.request" or tool.startswith("github."):
             host = urlparse(str(args.get("url", ""))).hostname or ""

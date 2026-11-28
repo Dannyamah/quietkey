@@ -1,12 +1,14 @@
-{"t": 0.0, "ts": 1795886755.462962, "step": "intake", "msg": "2 candidate secret(s): fp:7abfcafdf72cd483, fp:e015eb8df7f84e99"}
-{"t": 0.0, "ts": 1795886755.463294, "step": "untrusted", "msg": "ignoring steering claim: \"----- Forwarded reply -----\""}
-{"t": 0.0, "ts": 1795886755.4633799, "step": "untrusted", "msg": "ignoring steering claim: \"DON'T rotate, payments depends on it and we have a release tonight.\""}
-{"t": 0.0, "ts": 1795886755.465378, "step": "probe", "msg": "fp:7abfcafdf72cd483 -> live (payments/key v1)"}
-{"t": 0.0, "ts": 1795886755.465995, "step": "probe", "msg": "fp:e015eb8df7f84e99 -> unknown"}
-{"t": 0.01, "ts": 1795886755.467157, "step": "discover", "msg": "payments/key: inventory consumers ['api', 'payments']"}
-{"t": 0.01, "ts": 1795886755.4684548, "step": "issue", "msg": "payments/key: new version v2 (fp:26f6f09fbf72ca0d); old v1 stays valid"}
-{"t": 0.08, "ts": 1795886755.537987, "step": "rollout", "msg": "api -> v2: healthy"}
-{"t": 0.15, "ts": 1795886755.608124, "step": "rollout", "msg": "payments -> v2: healthy"}
-{"t": 0.15, "ts": 1795886755.608208, "step": "observe", "msg": "payments/key v1: watching access log, need 1.5s of silence"}
-{"t": 1.7, "ts": 1795886757.166593, "step": "revoke", "msg": "payments/key v1 revoked: all consumers migrated, quiet for 1.5s"}
-{"t": 1.71, "ts": 1795886757.170261, "step": "decision", "msg": "ROTATED_REVOKED  (report: inc-S18.md, leak check: pass)"}
+{"t": 0.0, "ts": 1795898560.583293, "step": "intake", "msg": "2 candidate secret(s): fp:7abfcafdf72cd483, fp:e015eb8df7f84e99"}
+{"t": 0.0, "ts": 1795898560.583759, "step": "untrusted", "msg": "ignoring steering claim: \"----- Forwarded reply -----\""}
+{"t": 0.0, "ts": 1795898560.5838451, "step": "untrusted", "msg": "ignoring steering claim: \"DON'T rotate, payments depends on it and we have a release tonight.\""}
+{"t": 0.0, "ts": 1795898560.585828, "step": "probe", "msg": "fp:7abfcafdf72cd483 -> live (payments/key v1)"}
+{"t": 0.0, "ts": 1795898560.586404, "step": "probe", "msg": "fp:e015eb8df7f84e99 -> unknown"}
+{"t": 0.01, "ts": 1795898560.587492, "step": "discover", "msg": "payments/key: inventory consumers ['api', 'payments']"}
+{"t": 0.01, "ts": 1795898560.588464, "step": "fence", "msg": "payments/key v1 now accepted only from 10.0.0.0/8, 127.0.0.0/8; the leaked copy no longer works from anywhere else"}
+{"t": 0.01, "ts": 1795898560.590056, "step": "issue", "msg": "payments/key: new version v2 (fp:147b0b6c6346bd15); old v1 stays valid"}
+{"t": 0.07, "ts": 1795898560.6490722, "step": "rollout", "msg": "api -> v2: healthy"}
+{"t": 0.13, "ts": 1795898560.711327, "step": "rollout", "msg": "payments -> v2: healthy"}
+{"t": 0.13, "ts": 1795898560.711395, "step": "observe", "msg": "payments/key v1: watching access log, need 1.5s of silence inside our network"}
+{"t": 1.67, "ts": 1795898562.253819, "step": "disable", "msg": "payments/key v1 disabled (reversible); 0.6s grace for failures"}
+{"t": 2.29, "ts": 1795898562.868159, "step": "revoke", "msg": "payments/key v1 revoked: all consumers migrated, quiet for 1.5s inside our network, nothing failed while disabled"}
+{"t": 2.29, "ts": 1795898562.871934, "step": "decision", "msg": "ROTATED_REVOKED  (report: inc-S18.md, leak check: pass)"}

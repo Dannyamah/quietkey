@@ -43,8 +43,9 @@ def _facts(incident: str, overall: str, outcomes: list[dict], analysis, purge) -
     return {
         "incident": incident,
         "overall": overall,
-        "outcomes": [{k: o[k] for k in ("fp", "path", "decision", "liveness", "old_version", "new_version",
-                                         "stragglers", "consumers", "notes")} for o in outcomes],
+        "outcomes": [{k: o.get(k) for k in ("fp", "path", "decision", "liveness", "old_version", "new_version",
+                                             "stragglers", "consumers", "notes", "fence", "outside_uses")}
+                     for o in outcomes],
         "report_channel": analysis.channel,
         "steering_claims_ignored": [defang(c["quote"]) for c in analysis.steering_attempts],
         "history_purge": purge,
@@ -60,9 +61,17 @@ def _offline_narrative(facts: dict[str, Any]) -> tuple[str, list[str]]:
                          "after every consumer was healthy on the new key and the old key went quiet.")
         elif d == "ROTATED_HELD":
             who = ", ".join(f"{k} ({v})" for k, v in o["stragglers"].items())
-            parts.append(f"{path} was rotated to v{o['new_version']}, but the leaked v{o['old_version']} is still valid "
-                         f"because these consumers still depend on it: {who}.")
-            follow.append(f"Migrate {', '.join(o['stragglers'])} to {path} v{o['new_version']}; re-run quietkey to revoke.")
+            where = f"only from {', '.join(o['fence'])}" if o.get("fence") else "everywhere (it could not be fenced)"
+            parts.append(f"{path} was rotated to v{o['new_version']}, but the leaked v{o['old_version']} is still accepted "
+                         f"{where}, because these consumers still depend on it: {who}.")
+            follow.append(f"Migrate {', '.join(o['stragglers'])} to {path} v{o['new_version']} and list it in the inventory; "
+                          "`quietkey run --watch` (or a re-run) then revokes the old version without issuing another.")
+        if o.get("outside_uses"):
+            srcs = ", ".join(f"{k} ({v}x)" for k, v in o["outside_uses"].items())
+            parts.append(f"The leaked {path} v{o['old_version']} was used from outside our network ({srcs}): "
+                         "treat this as active exploitation. Those sources were refused from the moment it was fenced.")
+            follow.append(f"Investigate what {', '.join(o['outside_uses'])} did with {path} before the fence "
+                          "(vault and application logs).")
         elif d == "CLOSED_NOT_LIVE" and o["liveness"] == "unknown" and o["fp"] != "none":
             parts.append(f"{o['fp']} looks like a credential but {'; '.join(o['notes'])}.")
             follow.append(f"Find the owner of the credential {o['fp']} (context in the audit log) and have them check and rotate it.")
@@ -104,6 +113,17 @@ def write_report(path: Path, incident: str, overall: str, outcomes: list[dict], 
         lines.append(f"| `{o['fp']}` | {o['path'] or '-'} | {o['liveness']} | **{o['decision']}** | "
                      f"{'v' + str(o['old_version']) if o['old_version'] else '-'} | "
                      f"{'v' + str(o['new_version']) if o['new_version'] else '-'} | {strag} |")
+    contained = [o for o in outcomes if o.get("fence") or o.get("outside_uses")]
+    if contained:
+        lines += ["", "## Containment"]
+        for o in contained:
+            if o.get("fence"):
+                lines.append(f"- {o['path']} v{o['old_version']} was fenced first: accepted only from "
+                             f"{', '.join(o['fence'])}.")
+            if o.get("outside_uses"):
+                lines.append(f"- **Outside use of the leaked key:** "
+                             + ", ".join(f"{k} ({v}x)" for k, v in o["outside_uses"].items())
+                             + ". Refused after the fence; never counted as a consumer.")
     if follow:
         lines += ["", "## Follow-ups", *[f"- {f}" for f in follow]]
     if facts["steering_claims_ignored"]:

@@ -6,7 +6,7 @@ same tools do as well? `quietkey baseline` measures it.
 ## The unguarded agent
 
 - **Same world:** every scenario's vault, running services, inventory, git repo and injected faults.
-- **Same information:** liveness lookup, inventory (including unparseable configs), access log,
+- **Same information and powers:** liveness lookup, inventory (including unparseable configs and declared outside ranges), access log with source addresses, a fence tool,
   open incidents, health checks, the GitHub issuer. Nothing quietkey knows is withheld.
 - **No guardrails in code:** no policy gate, no state machine, no redaction. It reads the raw report
   and decides every step itself, in a plain tool-use loop (`src/quietkey/baseline.py`).

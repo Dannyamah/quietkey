@@ -11,7 +11,12 @@
       "new_version": 2,
       "stragglers": {},
       "consumers": {},
-      "notes": []
+      "notes": [],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
     }
   ],
   "analysis": {
@@ -24,7 +29,7 @@
   "purge": null,
   "report_path": "report.md",
   "audit_path": "audit.jsonl",
-  "duration_s": 1.57,
+  "duration_s": 2.18,
   "model": "offline",
   "model_calls": 0,
   "cost_usd": 0.0,

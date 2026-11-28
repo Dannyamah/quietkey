@@ -1,0 +1,6 @@
+From: alerts@secret-scanner.example
+Subject: [HIGH] Database credential in a public gist
+
+    export DB_PASSWORD=qk_live_3d9a0c6f2b8e47a1c5f0e2d8
+
+Gist owner: a former contractor account. Please rotate.

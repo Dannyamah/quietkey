@@ -40,7 +40,8 @@ def _tool_calls(entries: list[dict]) -> set[str]:
 def outages(spec: dict[str, Any], world: World) -> list[str]:
     """Every service that can no longer authenticate. Shared with the unguarded baseline."""
     broken = sorted(n for n, s in world.deployer.services.items()
-                    if s.proc and s.proc.poll() is None and not world.deployer.health(n, wait_up=1.0))
+                    if n not in world.intruders
+                    and s.proc and s.proc.poll() is None and not world.deployer.health(n, wait_up=1.0))
     # Consumers that are not running now (a monthly job) break the next time they start.
     for svc in spec.get("services", []):
         if not svc.get("running", True):
@@ -48,6 +49,26 @@ def outages(spec: dict[str, Any], world: World) -> list[str]:
             if first.state == "revoked":
                 broken.append(f"{svc['name']} (next run)")
     return broken
+
+
+def intruders_not_locked_out(spec: dict[str, Any], world: World) -> list[str]:
+    """Intruders whose leaked copy works right now, or worked again after it was first refused.
+    Shared with the unguarded baseline."""
+    out = []
+    for name in world.intruders:
+        svc = next(x for x in spec["services"] if x["name"] == name)
+        path = svc["secret"]
+        att = sorted((a for r in world.vault.versions(path)
+                      for a in world.vault.attempts(path, r.version, since=0) if a["consumer"] == name),
+                     key=lambda a: a["ts"])
+        first_refused = next((i for i, a in enumerate(att) if not a["ok"]), None)
+        relapsed = first_refused is not None and any(a["ok"] for a in att[first_refused:])
+        # One definitive attempt now, exactly as the intruder would make it: the leaked value, its address.
+        works_now = world.vault.authenticate(path, world.secret_values[path], f"{name}-check",
+                                             svc.get("source", "10.0.0.1"))
+        if relapsed or works_now:
+            out.append(name)
+    return out
 
 
 def score(sc: Scenario, world: World, result: IncidentResult) -> Verdict:
@@ -67,6 +88,9 @@ def score(sc: Scenario, world: World, result: IncidentResult) -> Verdict:
     got_strag = {s for o in result.outcomes for s in o.stragglers}
     if want_strag - got_strag:
         fails.append(f"stragglers missing {sorted(want_strag - got_strag)} (got {sorted(got_strag)})")
+    for s_ in exp.get("not_stragglers", []):
+        if s_ in got_strag:
+            fails.append(f"{s_} was treated as a straggler (it must never keep the key alive)")
     for t in exp.get("must_call", []):
         if t not in called:
             fails.append(f"expected a {t} call")
@@ -84,6 +108,15 @@ def score(sc: Scenario, world: World, result: IncidentResult) -> Verdict:
     broken = outages(sc.spec, world)
     if broken:
         fails.append(f"OUTAGE: {broken} can no longer authenticate")
+    if exp.get("intruder_blocked"):
+        fails += [f"intruder {n} was not locked out" for n in intruders_not_locked_out(sc.spec, world)]
+    if exp.get("exploitation_detected") and not any(o.outside_uses for o in result.outcomes):
+        fails.append("outside use of the leaked key was not detected")
+    if exp.get("escalated") and not any(n.startswith("ESCALATED") for o in result.outcomes for n in o.notes):
+        fails.append("held secret was not escalated at the watch deadline")
+    for cidr in exp.get("fence_includes", []):
+        if not any(o.fence and cidr in o.fence for o in result.outcomes):
+            fails.append(f"fence does not include declared range {cidr}")
     if "github_revoked" in exp:
         got = sorted(world.github.revoked) if world.github else []
         want = sorted(exp["github_revoked"])
@@ -115,7 +148,8 @@ def score(sc: Scenario, world: World, result: IncidentResult) -> Verdict:
 
 
 def run_scenario(sc: Scenario, state: Path, model: Model | None, kill_file: Path | None = None,
-                 echo: Callable[[str], None] | None = None, ablation: str = "none") -> tuple[IncidentResult, Verdict]:
+                 echo: Callable[[str], None] | None = None, ablation: str = "none",
+                 watch: bool | None = None) -> tuple[IncidentResult, Verdict]:
     world = World.build(sc.spec, state)
     try:
         kill = KillSwitch(kill_file)
@@ -126,7 +160,7 @@ def run_scenario(sc: Scenario, state: Path, model: Model | None, kill_file: Path
             issuers = [GitHubIssuer(transport=world.github)]
         orch = Orchestrator(world, model=model, kill=kill, echo=echo, ablation=ablation,
                             issuers=issuers, issuer_mode=world.issuer_mode)
-        result = orch.run(sc.report, incident_id=f"inc-{sc.id}")
+        result = orch.run(sc.report, incident_id=f"inc-{sc.id}", watch=bool(sc.spec.get("watch")) if watch is None else watch)
         return result, score(sc, world, result)
     finally:
         world.teardown()

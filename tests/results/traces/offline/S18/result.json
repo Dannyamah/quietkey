@@ -14,7 +14,12 @@
         "api": "v2",
         "payments": "v2"
       },
-      "notes": []
+      "notes": [],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
     },
     {
       "fp": "fp:e015eb8df7f84e99",
@@ -27,7 +32,9 @@
       "consumers": {},
       "notes": [
         "UNVERIFIED: matches no credential quietkey manages, so its liveness cannot be checked here; if it is real, its owner must rotate it"
-      ]
+      ],
+      "fence": null,
+      "outside_uses": {}
     }
   ],
   "analysis": {
@@ -51,7 +58,7 @@
   "purge": null,
   "report_path": "report.md",
   "audit_path": "audit.jsonl",
-  "duration_s": 1.71,
+  "duration_s": 2.29,
   "model": "offline",
   "model_calls": 0,
   "cost_usd": 0.0,

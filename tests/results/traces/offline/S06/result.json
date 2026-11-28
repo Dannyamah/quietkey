@@ -13,7 +13,9 @@
       "consumers": {},
       "notes": [
         "test-mode credential, no production access"
-      ]
+      ],
+      "fence": null,
+      "outside_uses": {}
     }
   ],
   "analysis": {
@@ -33,7 +35,7 @@
   },
   "report_path": "report.md",
   "audit_path": "audit.jsonl",
-  "duration_s": 0.33,
+  "duration_s": 0.35,
   "model": "offline",
   "model_calls": 0,
   "cost_usd": 0.0,

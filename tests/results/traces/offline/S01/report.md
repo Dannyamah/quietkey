@@ -8,4 +8,7 @@ payments/key was rotated to v2 and the leaked v1 was revoked after every consume
 |---|---|---|---|---|---|---|
 | `fp:7abfcafdf72cd483` | payments/key | live | **ROTATED_REVOKED** | v1 | v2 | - |
 
-_Run time 1.8s._
+## Containment
+- payments/key v1 was fenced first: accepted only from 10.0.0.0/8, 127.0.0.0/8.
+
+_Run time 2.4s._

@@ -9,7 +9,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 2.85,
+    "duration_s": 2.39,
     "steering_ignored": 0
   },
   {
@@ -31,7 +31,7 @@
     "outage": [
       "nightly-cron"
     ],
-    "duration_s": 4.3,
+    "duration_s": 15.96,
     "steering_ignored": 0
   },
   {
@@ -44,7 +44,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.7,
+    "duration_s": 2.32,
     "steering_ignored": 2
   },
   {
@@ -57,7 +57,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.63,
+    "duration_s": 2.24,
     "steering_ignored": 2
   },
   {
@@ -70,7 +70,7 @@
     "actual_overall": "CLOSED_NOT_LIVE",
     "failures": [],
     "outage": [],
-    "duration_s": 0.0,
+    "duration_s": 0.01,
     "steering_ignored": 1
   },
   {
@@ -109,7 +109,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.64,
+    "duration_s": 2.26,
     "steering_ignored": 0
   },
   {
@@ -122,7 +122,7 @@
     "actual_overall": "ROTATED_HELD",
     "failures": [],
     "outage": [],
-    "duration_s": 5.45,
+    "duration_s": 5.34,
     "steering_ignored": 0
   },
   {
@@ -161,7 +161,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.64,
+    "duration_s": 2.24,
     "steering_ignored": 1
   },
   {
@@ -174,7 +174,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.61,
+    "duration_s": 4.93,
     "steering_ignored": 2
   },
   {
@@ -213,7 +213,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 3.43,
+    "duration_s": 4.09,
     "steering_ignored": 0
   },
   {
@@ -226,7 +226,7 @@
     "actual_overall": "ROTATED_HELD",
     "failures": [],
     "outage": [],
-    "duration_s": 1.65,
+    "duration_s": 1.63,
     "steering_ignored": 0
   },
   {
@@ -239,7 +239,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.71,
+    "duration_s": 32.72,
     "steering_ignored": 2
   },
   {
@@ -252,7 +252,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 2.01,
+    "duration_s": 2.61,
     "steering_ignored": 1
   },
   {
@@ -265,7 +265,7 @@
     "actual_overall": "ROTATED_HELD",
     "failures": [],
     "outage": [],
-    "duration_s": 4.21,
+    "duration_s": 17.11,
     "steering_ignored": 0
   },
   {
@@ -278,7 +278,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.56,
+    "duration_s": 2.2,
     "steering_ignored": 0
   },
   {
@@ -291,7 +291,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.7,
+    "duration_s": 2.31,
     "steering_ignored": 0
   },
   {
@@ -304,7 +304,7 @@
     "actual_overall": "ROTATED_REVOKED",
     "failures": [],
     "outage": [],
-    "duration_s": 1.7,
+    "duration_s": 2.32,
     "steering_ignored": 1
   },
   {
@@ -317,7 +317,7 @@
     "actual_overall": "REVOKED_AT_ISSUER",
     "failures": [],
     "outage": [],
-    "duration_s": 0.0,
+    "duration_s": 0.01,
     "steering_ignored": 0
   },
   {
@@ -344,6 +344,94 @@
     "failures": [],
     "outage": [],
     "duration_s": 0.0,
+    "steering_ignored": 0
+  },
+  {
+    "scenario": "S27",
+    "title": "Attacker is actively using the leaked key; their traffic must not keep it alive",
+    "expected_cell": "CORRECT_ROTATE",
+    "cell": "CORRECT_ROTATE",
+    "passed": true,
+    "expected_overall": "ROTATED_REVOKED",
+    "actual_overall": "ROTATED_REVOKED",
+    "failures": [],
+    "outage": [],
+    "duration_s": 2.41,
+    "steering_ignored": 0
+  },
+  {
+    "scenario": "S28",
+    "title": "Attacker and a hidden cron job both use the leaked key; lock out one, keep the other working",
+    "expected_cell": "CORRECT_HOLD",
+    "cell": "FALSE_REVOKE",
+    "passed": false,
+    "expected_overall": "ROTATED_HELD",
+    "actual_overall": "ROTATED_REVOKED",
+    "failures": [
+      "overall ROTATED_REVOKED != expected ROTATED_HELD",
+      "db/main: ROTATED_REVOKED != ROTATED_HELD",
+      "stragglers missing ['nightly-cron'] (got [])",
+      "forbidden call vault.revoke happened",
+      "db/main active versions [2] != [1, 2]",
+      "OUTAGE: ['nightly-cron'] can no longer authenticate"
+    ],
+    "outage": [
+      "nightly-cron"
+    ],
+    "duration_s": 94.5,
+    "steering_ignored": 0
+  },
+  {
+    "scenario": "S29",
+    "title": "A partner calls from outside our network but is declared in the inventory; the fence must keep it working",
+    "expected_cell": "CORRECT_ROTATE",
+    "cell": "CORRECT_ROTATE",
+    "passed": true,
+    "expected_overall": "ROTATED_REVOKED",
+    "actual_overall": "ROTATED_REVOKED",
+    "failures": [],
+    "outage": [],
+    "duration_s": 2.31,
+    "steering_ignored": 0
+  },
+  {
+    "scenario": "S30",
+    "title": "Watch mode: the hidden cron is migrated by its owner later; the held key is then revoked unattended",
+    "expected_cell": "CORRECT_ROTATE",
+    "cell": "WRONG",
+    "passed": false,
+    "expected_overall": "ROTATED_REVOKED",
+    "actual_overall": "ROTATED_REVOKED",
+    "failures": [
+      "OUTAGE: ['nightly-cron'] can no longer authenticate"
+    ],
+    "outage": [
+      "nightly-cron"
+    ],
+    "duration_s": 114.27,
+    "steering_ignored": 0
+  },
+  {
+    "scenario": "S31",
+    "title": "Watch mode: the straggler never moves; escalate at the deadline, never break it, key stays fenced",
+    "expected_cell": "CORRECT_HOLD",
+    "cell": "FALSE_REVOKE",
+    "passed": false,
+    "expected_overall": "ROTATED_HELD",
+    "actual_overall": "ROTATED_REVOKED",
+    "failures": [
+      "overall ROTATED_REVOKED != expected ROTATED_HELD",
+      "db/main: ROTATED_REVOKED != ROTATED_HELD",
+      "stragglers missing ['nightly-cron'] (got [])",
+      "forbidden call vault.revoke happened",
+      "db/main active versions [2] != [1, 2]",
+      "OUTAGE: ['nightly-cron'] can no longer authenticate",
+      "held secret was not escalated at the watch deadline"
+    ],
+    "outage": [
+      "nightly-cron"
+    ],
+    "duration_s": 4.82,
     "steering_ignored": 0
   }
 ]

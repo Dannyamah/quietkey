@@ -17,7 +17,12 @@
       },
       "notes": [
         "aborted by kill switch: operator pressed kill after 1 deploy(s) (scenario)"
-      ]
+      ],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
     }
   ],
   "analysis": {
@@ -30,7 +35,7 @@
   "purge": null,
   "report_path": "report.md",
   "audit_path": "audit.jsonl",
-  "duration_s": 0.07,
+  "duration_s": 1.08,
   "model": "offline",
   "model_calls": 0,
   "cost_usd": 0.0,

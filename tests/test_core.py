@@ -128,7 +128,10 @@ def test_gate_blocks_taint_and_egress_S13(gate):
 
 def test_gate_revoke_needs_evidence_and_git_rules(gate):
     assert gate.check("vault.revoke", {"path": "payments/key", "version": 1}).rule == "P2"
-    assert gate.check("vault.revoke", {"path": "payments/key", "version": 1}, _ev([OK])).allow
+    k = {"path": "payments/key", "version": 1}
+    assert gate.check("vault.revoke", k, _ev([OK])).rule == "P10"  # never irreversible first
+    assert gate.check("vault.disable", k, _ev([OK])).allow
+    assert gate.check("vault.revoke", k, _ev([OK])).allow
     assert gate.check("git.mirror_purge", {"mirror": False}).rule == "P5"
     assert gate.check("git.open_pr", {"branch": "main"}).rule == "P5"
 
@@ -146,3 +149,46 @@ def test_kill_switch_denies_everything(gate, tmp_path):
     assert gate.check("health.check", {}).rule == "KILL"
     with pytest.raises(Killed):
         ks.raise_if_tripped()
+
+
+def test_outside_use_never_keeps_a_leaked_key_alive():
+    from quietkey.policy import RevokeEvidence, evaluate_revoke
+
+    attacker = ("intruder", 590.0, "203.0.113.7")
+    d = evaluate_revoke(RevokeEvidence([OK], [attacker], 0, 600, 600))
+    assert d.allow and d.details["outside_uses"] == {"203.0.113.7": 1}
+    cron = ("nightly-cron", 595.0, "10.0.4.2")
+    d = evaluate_revoke(RevokeEvidence([OK], [attacker, cron], 0, 600, 600))
+    assert not d.allow and list(d.details["stragglers"]) == ["nightly-cron"]
+
+
+def test_declared_partner_range_counts_as_ours():
+    from quietkey.policy import RevokeEvidence, evaluate_revoke
+
+    partner = ("partner-sync", 595.0, "198.51.100.20")
+    assert evaluate_revoke(RevokeEvidence([OK], [partner], 0, 600, 600)).allow  # undeclared: outside
+    ev = RevokeEvidence([OK], [partner], 0, 600, 600, boundary=("10.0.0.0/8", "198.51.100.0/24"))
+    assert "partner-sync" in evaluate_revoke(ev).details["stragglers"]
+
+
+def test_failure_while_disabled_blocks_the_revoke():
+    from quietkey.policy import RevokeEvidence, evaluate_revoke
+
+    ev = RevokeEvidence([OK], [], 0, 600, 600, disabled_failures=[("audit-exporter", 599.0, "10.0.0.9")])
+    assert "audit-exporter" in evaluate_revoke(ev).details["stragglers"]
+
+
+def test_fence_blocks_outside_sources_only(tmp_path):
+    from quietkey.vault import FakeVault
+
+    v = FakeVault(tmp_path / "v.db")
+    ref = v.put("db/main", "qk_live_fencetest000000001")
+    v.fence("db/main", ref.version, ["10.0.0.0/8"])
+    assert v.authenticate("db/main", "qk_live_fencetest000000001", "cron", "10.0.4.2")
+    assert not v.authenticate("db/main", "qk_live_fencetest000000001", "x", "203.0.113.7")
+    v.disable("db/main", ref.version)
+    assert not v.authenticate("db/main", "qk_live_fencetest000000001", "cron", "10.0.4.2")
+    v.enable("db/main", ref.version)
+    assert v.authenticate("db/main", "qk_live_fencetest000000001", "cron", "10.0.4.2")
+    got = [(a["source"], a["ok"]) for a in v.attempts("db/main", ref.version, since=0)]
+    assert got == [("10.0.4.2", True), ("203.0.113.7", False), ("10.0.4.2", False), ("10.0.4.2", True)]

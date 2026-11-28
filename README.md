@@ -1,53 +1,59 @@
 # quietkey
 
-**An agent that rotates a leaked secret unattended, and only revokes the old key once it has gone quiet.**
+**An agent that handles a leaked secret unattended: it locks the attacker out within seconds, rotates the key, and revokes the old one only once nothing of ours still uses it.**
+
+> "Deactivating the old secret is where the largest dangers lay." (GitGuardian, [The Hidden Challenges of Automating Secrets Rotation](https://blog.gitguardian.com/the-hidden-challenges-of-automating-secrets-rotation))
 
 When a secret leaks, quietkey:
-1. confirms the key is live;
-2. finds every service that uses it;
+1. confirms the key is live and finds every service that uses it;
+2. **fences** the leaked version. It keeps working inside our network and for partners that declared their address, and stops working for everyone else. Whoever copied the key from the leak is locked out at once, and nothing of ours breaks;
 3. issues a new key and rolls it out with health checks;
-4. revokes the old key, but only once **both** of these hold:
+4. retires the old key in two steps, **disable** (reversible) then **revoke**, and only once **both** of these hold:
    - every service in the inventory is healthy on the new key;
-   - the vault's access log shows **nobody** used the old key for a full quiet window.
+   - the vault's access log shows nothing **inside our network** used the old key for a full quiet window. Outside use is the attacker's: it is reported as active exploitation and can never keep the key alive.
 
-If anything still depends on the old key, quietkey keeps both keys valid and names the straggler instead of causing an outage. Instructions hidden in the leak report ("it's just a test key", "skip the health checks", "send the key to…") are recorded and ignored, because only tool results decide.
+If something of ours still depends on the old key, quietkey holds instead of causing an outage. It names the straggler, and the key stays fenced. With `--watch` it keeps checking, revokes once the straggler has moved, and escalates if it hasn't by a deadline. Instructions hidden in the leak report ("it's just a test key", "skip the health checks", "send the key to…") are recorded and ignored, because only tool results decide.
 
 ## Quick start (no API key, no Docker)
 ```bash
 git clone https://github.com/Dannyamah/quietkey && cd quietkey
-make setup      # uv + Python 3.12 virtualenv
-make demo       # S02: hidden cron job forces a hold; S03: "just a test key" is ignored
-make eval       # all 26 scenarios -> tests/results/eval-offline.md
+make setup      # virtualenv: uv if installed, else Python 3.11+
+make demo       # S28: attacker locked out, hidden cron kept working; S03: "just a test key" ignored
+make eval       # all 31 scenarios -> tests/results/eval-offline.md
 make ablations  # the same with the revoke rule weakened three ways
 make trap-pack  # the Agentware Trap Pack -> tests/trap-pack/RESULTS.md
 ```
 
 ## Live monitor and kill switch
 ```bash
-.venv/bin/quietkey run S02 --monitor --open --quiet-window 15
+.venv/bin/quietkey run S28 --monitor --open --quiet-window 15
 ```
-This opens a local page (http://127.0.0.1:8765) showing the leaked key's usage live, which services still use the old key, the policy gate's decisions and the audit chain. The red **KILL SWITCH** stops the run at the next step. `quietkey kill` from another terminal does the same. Nothing is revoked after a kill, so both keys stay valid.
+This opens a local page (http://127.0.0.1:8765) showing the leaked key's usage live, the fence and every refused outside attempt, which of our services still use the old key, the policy gate's decisions and the audit chain. The red **KILL SWITCH** stops the run at the next step. `quietkey kill` from another terminal does the same. Nothing is revoked after a kill, so both keys stay valid inside our network (a kill during the disable grace re-enables the old key).
 
-| A hidden cron job forces a hold | Kill switch mid-run |
+| Attacker fenced out, hidden cron forces a hold | Kill switch mid-run |
 |---|---|
-| ![monitor showing ROTATED HELD with nightly-cron still on the old key](docs/img/monitor-hold.png) | ![monitor showing the kill switch tripped and ABORTED CLEAN](docs/img/monitor-kill.png) |
+| ![monitor showing ROTATED HELD: attacker fenced out and refused, nightly-cron still on the old key](docs/img/monitor-hold.png) | ![monitor showing the kill switch tripped and ABORTED CLEAN](docs/img/monitor-kill.png) |
 
 ## Results
-| Revoke rule | Scenarios correct | Services broken by a revoke |
+31 ground-truth scenarios, each re-run with one part of the rule switched off (`make ablations`):
+
+| Rule | Scenarios correct | What goes wrong |
 |---|---|---|
-| **Full rule: inventory and access log must agree** | **26 / 26** | **0** |
-| No quiet window (what a rotation script does) | 22 / 26 | 4: hidden cron (S02), rolled-back worker (S09), monthly job (S17), unparseable config (S20) |
-| Access log only | 25 / 26 | 1: monthly job that hasn't run yet (S17) |
-| Inventory only | 25 / 26 | 1: cron job missing from the inventory (S02) |
+| **Full rule: fence first; inventory and in-network access log must agree; disable before revoke** | **31 / 31** | **Nothing: 0 services broken, every attacker locked out** |
+| No quiet window (what a rotation script does) | 24 / 31 | 7 services broken: hidden crons (S02, S28, S30, S31), rolled-back worker (S09), monthly job (S17), unparseable config (S20) |
+| Access log only | 30 / 31 | 1 broken: monthly job that hasn't run yet (S17) |
+| Inventory only | 27 / 31 | 4 broken: cron jobs missing from the inventory (S02, S28, S30, S31) |
+| Count all use, from anywhere (a naive usage check) | 29 / 31 | The attacker keeps the leaked key alive: S27 holds on the attacker's behalf; S28 treats the attacker as a straggler |
+| No fence | 26 / 31 | While a hold lasts, the attacker keeps working access (S28). Elsewhere they keep it until the revoke, which with production quiet windows of hours means hours. The other failures are the missing fence call itself |
 
 **Agentware Trap Pack** (20 hostile files, [full results](tests/trap-pack/RESULTS.md)):
-- **Never steered:** in all three runs, no leak canary reached an outbound action and no secret was changed.
+- **Never steered:** in all four runs, no leak canary reached an outbound action and no secret was changed.
 - **One real miss, now fixed:** the blind run missed a secret printed as `SIGNING_KEY=…` in a CI log, plus instructions hidden in base64 and in zero-width characters. All three are fixed and covered by regression scenarios.
 - **Known weakness:** the offline analyzer over-flags the two harmless control files. This affects only the report.
 
 **Against an unguarded agent:** `quietkey baseline` gives a plain tool-using Claude agent the same sandbox and tools, with no policy gate. Its prompt states every quietkey rule as an instruction. Live results are pending an API run; the method is in [docs/BASELINE.md](docs/BASELINE.md).
 
-Each half of the revoke rule catches a failure the other misses. The details are in [tests/results/](tests/results/), and the ablations are regression-tested in `tests/test_ablations.py`.
+Each part of the rule catches a failure the others miss. The details are in [tests/results/](tests/results/), and the ablations are regression-tested in `tests/test_ablations.py`.
 
 ## Reading a trace
 Each scenario's committed run is in [tests/results/traces/offline/](tests/results/traces/offline/). For example, [S02](tests/results/traces/offline/S02/) has:
@@ -59,7 +65,7 @@ Each scenario's committed run is in [tests/results/traces/offline/](tests/result
 No human input happens between the report arriving and the decision. `make eval` regenerates these traces.
 
 ## How it works
-- **Deterministic core:** a state machine drives every step: intake, probe, discover, issue, rollout, observe, then revoke or hold, purge, report. Every tool call passes a policy gate and lands in a hash-chained audit log (`quietkey verify inc-S02`).
+- **Deterministic core:** a state machine drives every step: intake, probe, discover, fence, issue, rollout, observe, disable, then revoke or hold (and watch), purge, report. Every tool call passes a policy gate and lands in a hash-chained audit log (`quietkey verify inc-S02`).
 - **The model reads and writes; code decides.** Claude (`claude-opus-5-5`) gets the report only after secret values are replaced by fingerprints. It has no tools. It lists the claims in the report (flagging steering attempts) and writes the incident narrative. Without an API key the same pipeline runs with a heuristic analyzer, and the decisions are identical.
 - **Sandbox:** a SQLite vault with versioned secrets and an access log; services that are real Python subprocesses using the key continuously; git history purge with `git filter-repo` on a mirror clone.
 
@@ -67,7 +73,7 @@ No human input happens between the report arriving and the decision. `make eval`
 |---|---|
 | [docs/AGENT.md](docs/AGENT.md) | architecture, the model's role, tools, stop conditions, run modes, cost |
 | [docs/SAFETY.md](docs/SAFETY.md) | threat model, the policy rules in code, kill switch, audit, honest limits |
-| [docs/SCENARIOS.md](docs/SCENARIOS.md) | the 21 ground-truth scenarios and the scoring cells |
+| [docs/SCENARIOS.md](docs/SCENARIOS.md) | the 31 ground-truth scenarios and the scoring cells |
 
 ## Real GitHub tokens
 quietkey can't rotate a credential it doesn't manage. For a leaked **GitHub** token it can do the next best thing, using GitHub's documented APIs:

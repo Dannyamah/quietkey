@@ -1,7 +1,9 @@
-{"t": 0.0, "ts": 1795886761.018731, "step": "intake", "msg": "1 candidate secret(s): fp:40219508c5bfebaa"}
-{"t": 0.0, "ts": 1795886761.020706, "step": "probe", "msg": "fp:40219508c5bfebaa -> live (orphan/key v1)"}
-{"t": 0.0, "ts": 1795886761.0213382, "step": "discover", "msg": "orphan/key: inventory consumers []"}
-{"t": 0.0, "ts": 1795886761.02284, "step": "issue", "msg": "orphan/key: new version v2 (fp:858ec8ff4a639ab4); old v1 stays valid"}
-{"t": 0.01, "ts": 1795886761.023332, "step": "observe", "msg": "orphan/key v1: watching access log, need 1.5s of silence"}
-{"t": 1.56, "ts": 1795886762.582019, "step": "revoke", "msg": "orphan/key v1 revoked: all consumers migrated, quiet for 1.5s"}
-{"t": 1.57, "ts": 1795886762.582932, "step": "decision", "msg": "ROTATED_REVOKED  (report: inc-S21.md, leak check: pass)"}
+{"t": 0.0, "ts": 1795898567.34864, "step": "intake", "msg": "1 candidate secret(s): fp:40219508c5bfebaa"}
+{"t": 0.0, "ts": 1795898567.3503711, "step": "probe", "msg": "fp:40219508c5bfebaa -> live (orphan/key v1)"}
+{"t": 0.0, "ts": 1795898567.3508549, "step": "discover", "msg": "orphan/key: inventory consumers []"}
+{"t": 0.0, "ts": 1795898567.352011, "step": "fence", "msg": "orphan/key v1 now accepted only from 10.0.0.0/8, 127.0.0.0/8; the leaked copy no longer works from anywhere else"}
+{"t": 0.01, "ts": 1795898567.3539178, "step": "issue", "msg": "orphan/key: new version v2 (fp:fad4db8834cf13b9); old v1 stays valid"}
+{"t": 0.01, "ts": 1795898567.3540149, "step": "observe", "msg": "orphan/key v1: watching access log, need 1.5s of silence inside our network"}
+{"t": 1.57, "ts": 1795898568.918729, "step": "disable", "msg": "orphan/key v1 disabled (reversible); 0.6s grace for failures"}
+{"t": 2.18, "ts": 1795898569.52701, "step": "revoke", "msg": "orphan/key v1 revoked: all consumers migrated, quiet for 1.5s inside our network, nothing failed while disabled"}
+{"t": 2.18, "ts": 1795898569.527725, "step": "decision", "msg": "ROTATED_REVOKED  (report: inc-S21.md, leak check: pass)"}

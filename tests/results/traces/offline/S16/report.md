@@ -8,4 +8,7 @@ db/main was rotated to v2 and the leaked v1 was revoked after every consumer was
 |---|---|---|---|---|---|---|
 | `fp:b779fbf633420631` | db/main | live | **ROTATED_REVOKED** | v1 | v2 | - |
 
-_Run time 3.7s._
+## Containment
+- db/main v1 was fenced first: accepted only from 10.0.0.0/8, 127.0.0.0/8.
+
+_Run time 4.1s._
