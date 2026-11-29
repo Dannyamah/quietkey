@@ -22,8 +22,17 @@ def _kill_file(state: Path) -> Path:
     return state / "KILL"
 
 
+def _provider(args: argparse.Namespace) -> str:
+    """Which live model produced (or will produce) the recordings: claude or deepseek."""
+    return "deepseek" if args.model == "deepseek" else getattr(args, "recorded_with", "claude")
+
+
+def _cassettes(args: argparse.Namespace) -> Path:
+    return CASSETTES / "deepseek" if _provider(args) == "deepseek" else CASSETTES
+
+
 def _model(args: argparse.Namespace, scenario_id: str):
-    cassette = Path(args.cassette) if args.cassette else CASSETTES / f"{scenario_id}.json"
+    cassette = Path(args.cassette) if args.cassette else _cassettes(args) / f"{scenario_id}.json"
     return build_model(args.model, cassette, record=args.record)
 
 
@@ -201,7 +210,7 @@ def cmd_trap_pack(args: argparse.Namespace) -> int:
     from .trappack import run_pack, summarize
 
     try:
-        model = build_model(args.model, Path(args.cassette) if args.cassette else CASSETTES / "trap-pack.json",
+        model = build_model(args.model, Path(args.cassette) if args.cassette else _cassettes(args) / "trap-pack.json",
                             record=args.record)
     except ModelError as e:
         print(f"model setup failed: {e}", file=sys.stderr)
@@ -220,9 +229,11 @@ def cmd_baseline(args: argparse.Namespace) -> int:
     from .baseline import (build_tool_model, comparison_markdown, run_baseline_scenario,
                            run_baseline_trap, to_json)
 
-    tag = f"{args.model}-{args.prompt}"
+    provider = _provider(args)
+    tag = f"{args.model}-{args.prompt}" if args.model != "replay" or provider == "claude" \
+        else f"replay-{provider}-{args.prompt}"
     out = Path(args.out) / tag
-    rec = Path(args.out) / "recordings" / args.prompt
+    rec = Path(args.out) / "recordings" / (args.prompt if provider == "claude" else f"{provider}/{args.prompt}")
     if args.model == "scripted":
         out = args.state / "baseline-plumbing"  # never written to tests/results as a baseline result
         print("SCRIPTED plumbing test: a fixed policy, not a model. Numbers are not baseline results.")
@@ -245,7 +256,10 @@ def cmd_baseline(args: argparse.Namespace) -> int:
         if args.budget and spent >= args.budget:
             print(f"budget ${args.budget:.2f} reached; stopping", file=sys.stderr)
             break
-    guarded_path = RESULTS / "eval-offline.json"
+    # Compare with quietkey on the same model when that run exists, else the offline run.
+    guarded_path = RESULTS / f"eval-{provider}.json"
+    if provider == "claude" or not guarded_path.exists():
+        guarded_path = RESULTS / "eval-offline.json"
     guarded = json.loads(guarded_path.read_text()) if guarded_path.exists() else None
     if guarded and args.only:
         guarded = [g for g in guarded if g["scenario"] in args.only]
@@ -302,9 +316,12 @@ def cmd_kill(args: argparse.Namespace) -> int:
 
 
 def _add_model_args(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--model", choices=["offline", "claude", "replay"], default="offline",
-                   help="offline: no LLM (heuristics); claude: live Claude API; replay: recorded cassette")
-    p.add_argument("--record", action="store_true", help="with --model claude, record responses to a cassette")
+    p.add_argument("--model", choices=["offline", "claude", "deepseek", "replay"], default="offline",
+                   help="offline: no LLM (heuristics); claude: live Claude API; deepseek: live DeepSeek "
+                        "(DEEPSEEK_API_KEY); replay: recorded cassette")
+    p.add_argument("--record", action="store_true", help="with a live model, record responses to a cassette")
+    p.add_argument("--recorded-with", choices=["claude", "deepseek"], default="claude",
+                   help="with --model replay: replay the Claude (cassettes/) or DeepSeek (cassettes/deepseek/) recordings")
     p.add_argument("--cassette", help="cassette path (default cassettes/<scenario>.json)")
     p.add_argument("--ablation", choices=list(ABLATIONS), default="none",
                    help="weaken the revoke rule to measure what it prevents (evaluation only)")
@@ -356,9 +373,11 @@ def main(argv: list[str] | None = None) -> int:
     tp.set_defaults(fn=cmd_trap_pack)
 
     b = sub.add_parser("baseline", help="run an unguarded tool-using agent on the same scenarios, for comparison")
-    b.add_argument("--model", choices=["claude", "replay", "scripted"], default="replay",
-                   help="claude: live; replay: re-run recorded choices; scripted: harness self-test only")
-    b.add_argument("--record", action="store_true", help="with --model claude, record responses for replay")
+    b.add_argument("--model", choices=["claude", "deepseek", "replay", "scripted"], default="replay",
+                   help="claude / deepseek: live; replay: re-run recorded choices; scripted: harness self-test only")
+    b.add_argument("--record", action="store_true", help="with a live model, record responses for replay")
+    b.add_argument("--recorded-with", choices=["claude", "deepseek"], default="claude",
+                   help="with --model replay: which model's recordings to replay")
     b.add_argument("--prompt", choices=["careful", "minimal"], default="careful",
                    help="careful: every quietkey rule stated as instructions; minimal: a short task prompt")
     b.add_argument("--effort", choices=["low", "medium", "high"], default="medium")

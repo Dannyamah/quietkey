@@ -49,7 +49,13 @@ make baseline-selftest                 # harness check with a fixed scripted pol
 make baseline-record BUDGET=8          # live, needs ANTHROPIC_API_KEY; records for replay
 make baseline                          # replays the committed recordings, no key needed
 quietkey baseline --model claude --prompt minimal --only S02 S13
+make deepseek-baseline-record          # the same on DeepSeek V4 Pro, needs DEEPSEEK_API_KEY
+make deepseek-replay                   # replays the DeepSeek recordings, no key needed
 ```
+
+DeepSeek runs go through its Anthropic-compatible endpoint with the same SDK, tools and prompts.
+quietkey itself is compared on the same model (`eval-deepseek.json`) when that run exists. Every
+result names the model that produced it.
 
 Replay re-runs the recorded model choices against a fresh sandbox. Tool results can differ a little
 in timing from the recording; the model's actions cannot.

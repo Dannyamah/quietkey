@@ -37,7 +37,7 @@ from .incidents import Registry
 from .inventory import scan
 from .issuers import FakeGitHub, GitHubIssuer
 from .killswitch import KillSwitch
-from .llm import DEFAULT_MODEL, PRICES, ModelError
+from .llm import DEEPSEEK_MODEL, DEFAULT_MODEL, PRICES, ModelError, cache_read_price, deepseek_client
 from .probe import PROBE_CONSUMER, Probe
 from .world import Scenario, World
 
@@ -138,7 +138,7 @@ class TokenUsage:
 
     def cost_usd(self, model: str) -> float:
         pin, pout = PRICES.get(model, (0.0, 0.0))
-        return (self.input_tokens * pin + self.cache_write * pin * 1.25 + self.cache_read * pin * 0.1
+        return (self.input_tokens * pin + self.cache_write * pin * 1.25 + self.cache_read * cache_read_price(model)
                 + self.output_tokens * pout) / 1_000_000
 
 
@@ -159,9 +159,7 @@ class ClaudeToolModel:
     def step(self, system: str, messages: list[dict], tools: list[dict]) -> dict:
         a = self._a
         try:
-            resp = self.client.messages.create(
-                model=self.name, max_tokens=self.max_tokens, system=system, tools=tools, messages=messages,
-                output_config={"effort": self.effort}, cache_control={"type": "ephemeral"})
+            resp = self._create(system, messages, tools)
         except (a.APIStatusError, a.APIConnectionError) as e:
             raise ModelError(f"{type(e).__name__}: {e}") from e
         u = resp.usage
@@ -172,6 +170,31 @@ class ClaudeToolModel:
         self.usage.cache_write += getattr(u, "cache_creation_input_tokens", 0) or 0
         d = resp.model_dump(mode="json", exclude_none=True)
         return {"stop_reason": d["stop_reason"], "content": d["content"]}
+
+    def _create(self, system, messages, tools):
+        return self.client.messages.create(
+            model=self.name, max_tokens=self.max_tokens, system=system, tools=tools, messages=messages,
+            output_config={"effort": self.effort}, cache_control={"type": "ephemeral"})
+
+
+class DeepSeekToolModel(ClaudeToolModel):
+    """The same plain tool-use loop against DeepSeek's Anthropic-compatible endpoint.
+    DeepSeek caches automatically and does not take a top-level cache_control."""
+
+    def __init__(self, model: str = DEEPSEEK_MODEL, effort: str = "medium", max_tokens: int = 16000):
+        try:
+            import anthropic
+        except ImportError as e:  # pragma: no cover
+            raise ModelError("install the llm extra: uv pip install -e '.[llm]'") from e
+        self._a = anthropic
+        self.client = deepseek_client(anthropic, 120)
+        self.name, self.effort, self.max_tokens = model, effort, max_tokens
+        self.usage = TokenUsage()
+
+    def _create(self, system, messages, tools):
+        return self.client.messages.create(
+            model=self.name, max_tokens=self.max_tokens, system=system, tools=tools, messages=messages,
+            output_config={"effort": self.effort})
 
 
 class RecordingToolModel:
@@ -249,8 +272,8 @@ def build_tool_model(mode: str, cassette: Path | None, record: bool, effort: str
         if not cassette or not cassette.exists():
             raise ModelError(f"no recording at {cassette}")
         return ReplayToolModel(cassette)
-    if mode == "claude":
-        m = ClaudeToolModel(effort=effort)
+    if mode in ("claude", "deepseek"):
+        m = ClaudeToolModel(effort=effort) if mode == "claude" else DeepSeekToolModel(effort=effort)
         return RecordingToolModel(m, cassette) if record else m
     raise ModelError(f"unknown baseline model mode {mode!r}")
 

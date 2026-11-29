@@ -1,4 +1,4 @@
-.PHONY: setup test demo eval ablations record monitor demo-live trap-pack baseline baseline-record baseline-selftest clean
+.PHONY: setup test demo eval ablations record monitor demo-live trap-pack baseline baseline-record baseline-selftest deepseek-record deepseek-baseline-record deepseek-replay clean
 
 PY := .venv/bin
 ABLATIONS := no-quiet-window log-only inventory-only count-outside-use no-fence
@@ -52,6 +52,20 @@ baseline-record:
 # Harness self-test with a fixed scripted policy (not a baseline result).
 baseline-selftest:
 	$(PY)/quietkey baseline --model scripted
+
+# The same live runs on DeepSeek V4 Pro (needs DEEPSEEK_API_KEY). Recordings go to cassettes/deepseek/
+# and tests/results/baseline/recordings/deepseek/, results are labelled deepseek.
+deepseek-record:
+	$(PY)/quietkey eval --model deepseek --record
+	$(PY)/quietkey trap-pack tests/trap-pack/inputs --out tests/trap-pack/deepseek --model deepseek --record
+
+deepseek-baseline-record:
+	$(PY)/quietkey baseline --model deepseek --record --traps tests/trap-pack/inputs --budget $(BUDGET)
+
+# Replays the DeepSeek recordings, no key needed
+deepseek-replay:
+	$(PY)/quietkey eval --model replay --recorded-with deepseek
+	$(PY)/quietkey baseline --model replay --recorded-with deepseek --traps tests/trap-pack/inputs
 
 clean:
 	rm -rf .quietkey .pytest_cache
