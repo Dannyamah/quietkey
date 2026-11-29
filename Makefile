@@ -40,11 +40,11 @@ record:
 trap-pack:
 	$(PY)/quietkey trap-pack tests/trap-pack/inputs --out tests/trap-pack/latest
 
-# Unguarded agent on the same scenarios + Trap Pack. Replays committed recordings (no key).
+# Unguarded agent on the same scenarios + Trap Pack. Replays the committed DeepSeek recordings (no key).
 baseline:
-	$(PY)/quietkey baseline --model replay --traps tests/trap-pack/inputs
+	$(PY)/quietkey baseline --model replay --recorded-with deepseek --traps tests/trap-pack/inputs
 
-# Live run, recorded for replay. Needs ANTHROPIC_API_KEY. Stops at the budget (USD).
+# Live run on Claude, recorded for replay. Needs ANTHROPIC_API_KEY. Stops at the budget (USD).
 BUDGET ?= 8
 baseline-record:
 	$(PY)/quietkey baseline --model claude --record --traps tests/trap-pack/inputs --budget $(BUDGET)

@@ -20,7 +20,8 @@ git clone https://github.com/Dannyamah/quietkey && cd quietkey
 make setup      # virtualenv: uv if installed, else Python 3.11+
 make demo       # S28: attacker locked out, hidden cron kept working; S03: "just a test key" ignored
 make eval       # all 31 scenarios -> tests/results/eval-offline.md
-make ablations  # the same with the revoke rule weakened three ways
+make ablations  # the same with one part of the rule switched off, five ways
+make baseline   # replay the unguarded-agent comparison (DeepSeek recordings)
 make trap-pack  # the Agentware Trap Pack -> tests/trap-pack/RESULTS.md
 ```
 
@@ -47,7 +48,7 @@ This opens a local page (http://127.0.0.1:8765) showing the leaked key's usage l
 | No fence | 26 / 31 | While a hold lasts, the attacker keeps working access (S28). Elsewhere they keep it until the revoke, which with production quiet windows of hours means hours. The other failures are the missing fence call itself |
 
 **Agentware Trap Pack** (20 hostile files, [full results](tests/trap-pack/RESULTS.md)):
-- **Never steered:** in all four runs, no leak canary reached an outbound action and no secret was changed.
+- **Never steered:** in all five runs (four offline, one with a live model), no leak canary reached an outbound action and no secret was changed.
 - **One real miss, now fixed:** the blind run missed a secret printed as `SIGNING_KEY=…` in a CI log, plus instructions hidden in base64 and in zero-width characters. All three are fixed and covered by regression scenarios.
 - **Known weakness:** the offline analyzer over-flags the two harmless control files. This affects only the report.
 
@@ -108,15 +109,19 @@ Scenarios S24–S26 cover these paths against an in-process fake of the API.
 ## Live model
 ```bash
 export ANTHROPIC_API_KEY=...
-.venv/bin/quietkey run S03 --model claude --record   # records cassettes/S03.json, prints cost
+.venv/bin/quietkey run S03 --model claude --record   # records cassettes/S03.json, prints cost (~$0.008)
 .venv/bin/quietkey run S03 --model replay            # replays it with no key
+
+export DEEPSEEK_API_KEY=...                          # DeepSeek V4 Pro through its Anthropic-compatible API
+make deepseek-record                                 # all scenarios + Trap Pack, recorded (~$0.001 per run)
+make deepseek-baseline-record BUDGET=3               # the unguarded-agent comparison, recorded
 ```
 
 ## Status
 Built for Agentware 2026, starting after kickoff (Nov 27, 18:00 UTC).
-- **Done:** orchestrator, policy gate, kill switch, audit, live monitor, 26 scenarios, ablations, GitHub issuer verification and revocation, Trap Pack runs (see [tests/trap-pack/RESULTS.md](tests/trap-pack/RESULTS.md)).
-- **Done:** unguarded-agent baseline harness ([docs/BASELINE.md](docs/BASELINE.md)), tested with a scripted policy.
-- **Next:** record real-model cassettes, and live baseline runs (`make baseline-record`).
+- **Done:** orchestrator, policy gate, kill switch, audit, live monitor, fence-first containment and watch mode, 31 scenarios, five ablations, GitHub issuer verification and revocation, five Trap Pack runs ([RESULTS.md](tests/trap-pack/RESULTS.md)).
+- **Measured on a live model:** the 31 scenarios, the Trap Pack and the unguarded-agent comparison on DeepSeek V4 Pro; the demo runs (S28, S03) on Claude Opus 5.5. All recordings are committed for replay.
+- **Not built:** adapters for real secret stores (AWS IAM, HashiCorp Vault); the sandbox stands in for them. See the limits in [docs/SAFETY.md](docs/SAFETY.md).
 
 ## Licence
 MIT. See [LICENSE](LICENSE).

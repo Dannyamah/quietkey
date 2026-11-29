@@ -188,8 +188,10 @@ class Gate:
 
     def check(self, tool: str, args: dict[str, Any], revoke_evidence: RevokeEvidence | None = None) -> Decision:
         if self.kill.tripped:
-            if tool == "vault.enable":  # undoing a reversible step is the one thing a kill allows
-                return Decision(True, "KILL-REVERT", "re-enabling a disabled version after a kill")
+            # Undoing a reversible step is the one thing a kill allows, and only for a version this
+            # incident itself disabled.
+            if tool == "vault.enable" and (args.get("path"), args.get("version")) in self.disabled:
+                return Decision(True, "KILL-REVERT", "re-enabling a version this incident disabled")
             return Decision(False, "KILL", f"kill switch tripped: {self.kill.reason}")
         if tool not in TOOL_ALLOWLIST:
             return Decision(False, "P8", f"tool {tool!r} not on allowlist")

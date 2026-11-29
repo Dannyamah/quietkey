@@ -123,7 +123,7 @@ def write_report(path: Path, incident: str, overall: str, outcomes: list[dict], 
                 lines.append(f"- {o['path']} v{o['old_version']} was fenced first: accepted only from "
                              f"{', '.join(o['fence'])}.")
             if o.get("outside_uses"):
-                lines.append(f"- **Outside use of the leaked key:** "
+                lines.append("- **Outside use of the leaked key:** "
                              + ", ".join(f"{k} ({v}x)" for k, v in o["outside_uses"].items())
                              + ". Refused after the fence; never counted as a consumer.")
     if follow:

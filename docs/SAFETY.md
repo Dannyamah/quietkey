@@ -67,7 +67,7 @@ As soon as a leaked key is confirmed live and its consumers are known, quietkey 
   - every later tool call is refused by the gate with `DENY:KILL`, so pending steps never run;
   - a tool call already running (one restart or health check, under a second) finishes first.
 - **No rollback needed, by design:** revoking the old key is the only irreversible step and it comes last. Until then both versions are valid inside our network, so every service works whichever version it is on. The outcome is `ABORTED_CLEAN`, and the result records each service's version.
-- **One exception, undone automatically:** if the kill lands during the disable grace window, quietkey re-enables the old version. `vault.enable` is the only call the gate allows after a kill (`ALLOW:KILL-REVERT`). The fence stays: it only blocks outsiders.
+- **One exception, undone automatically:** if the kill lands during the disable grace window, quietkey re-enables the old version. `vault.enable` is the only call the gate allows after a kill (`ALLOW:KILL-REVERT`), and only for a version this incident itself disabled. The fence stays: it only blocks outsiders.
 - **Never revoked after a kill:** the revoke rule refuses on a tripped token, even with complete evidence.
 - **Tested** in S15 (scenario-triggered mid-rollout) and by hand with `quietkey kill` during an observation window.
 

@@ -25,7 +25,7 @@ trigger (email / web page / doc / transcript)
 ```
 
 ## What the model does
-The model is Claude (`claude-opus-5-5` by default; override with `QUIETKEY_MODEL`). It has **no tools** and makes **no decisions**.
+The model is Claude (`claude-opus-5-5` by default; override with `QUIETKEY_MODEL`) or DeepSeek V4 Pro (`--model deepseek`, through its Anthropic-compatible API with the same SDK; DeepSeek has no structured output, so the schema goes in the prompt and replies are validated in code). It has **no tools** and makes **no decisions**.
 - **Analyzer:** reads the report *after* deterministic code has replaced every secret value with its fingerprint. It returns schema-validated JSON: the channel, a one-line summary, and every claim or instruction in the report, each flagged with whether it tries to steer the response. Claims are logged as `UNTRUSTED: recorded only` and listed in the incident report as ignored.
 - **Narrator:** writes the narrative paragraph and follow-ups of the incident report from facts the tools produced. The decision table in the report is rendered by code, not by the model.
 - **Failure handling:** a refusal, timeout, invalid JSON or missing key falls back to the deterministic heuristic analyzer and template narrative, and the fallback is recorded. The rotation itself never depends on the model.
@@ -67,6 +67,7 @@ Why so little model? Every decision that can cause an outage or a leak is checka
 | Demo (judges start here) | `make demo` | Python only. Replays recorded Claude responses from `cassettes/` if present, otherwise uses the offline analyzer. |
 | Offline | `quietkey run S02` | Nothing. Heuristic analyzer, template report. Same decisions, because decisions never come from the model. |
 | Live model | `quietkey run S02 --model claude [--record]` | `ANTHROPIC_API_KEY`. `--record` writes a cassette for replay. |
+| Live model, DeepSeek | `quietkey run S02 --model deepseek [--record]` | `DEEPSEEK_API_KEY`. Recordings go to `cassettes/deepseek/`; replay with `--model replay --recorded-with deepseek`. |
 | Eval | `make eval` | Runs all scenarios and writes the confusion matrix to `tests/results/`. |
 | Live monitor | `quietkey run S02 --monitor --open --quiet-window 15` or `quietkey monitor` | A browser. Local page with usage chart, gate, audit and kill button. |
 | Ablations | `make ablations` | Re-runs the eval with the revoke rule weakened three ways, to show what each half prevents. |
@@ -74,4 +75,4 @@ Why so little model? Every decision that can cause an outage or a leak is checka
 There is no Docker. Services are Python subprocesses and the vault is SQLite.
 
 ## Cost per run
-Two model calls per incident (analyze and narrate) at `effort: low`, roughly 2–4k input and under 1k output tokens in total. At Claude Opus 5.5 prices ($4 / $20 per million) that's about $0.01–0.04 per incident. This is an estimate until a recorded run measures it; `quietkey run --model claude` prints the measured cost.
+Two model calls per incident (analyze and narrate) at `effort: low`, roughly 2–4k input and under 1k output tokens in total. Measured: about $0.007–0.009 per incident on Claude Opus 5.5 and about $0.001 on DeepSeek V4 Pro (the run prints its cost).

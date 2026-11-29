@@ -1,7 +1,7 @@
 [project]
 name = "quietkey"
 version = "0.1.0"
-description = "Autonomous leaked-secret rotation that only revokes once the old key has gone quiet."
+description = "Unattended leaked-secret response: fence the attacker out, rotate, and revoke the old key only once nothing of ours still uses it."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"

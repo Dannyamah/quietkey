@@ -22,7 +22,7 @@ from typing import Any, Callable
 
 from . import gitops
 from .audit import AuditLog
-from .extract import Analysis, Candidate, analyze, find_candidates, model_view
+from .extract import Candidate, analyze, find_candidates, model_view
 from .fingerprint import fingerprint
 from .incidents import Registry
 from .inventory import scan

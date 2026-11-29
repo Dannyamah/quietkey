@@ -62,3 +62,15 @@ def test_unspecified_source_is_inside_and_attacker_is_not(tmp_path):
     v.fence("k", 1, ["10.0.0.0/8"])
     assert v.authenticate("k", "qk_live_defaultsource000001", "svc")  # sandbox default 10.0.0.1
     assert not v.authenticate("k", "qk_live_defaultsource000001", "x", "not-an-ip")  # unparseable: refused
+
+
+def test_kill_revert_only_for_versions_this_incident_disabled():
+    from quietkey.killswitch import KillSwitch
+    from quietkey.policy import Gate, IncidentScope
+    k = KillSwitch(None)
+    g = Gate(IncidentScope("inc", {"db/main"}, {"api"}), k)
+    g.disabled.add(("db/main", 1))
+    k.trip("test")
+    assert g.check("vault.enable", {"path": "db/main", "version": 1}).allow
+    assert not g.check("vault.enable", {"path": "db/main", "version": 2}).allow
+    assert not g.check("vault.enable", {"path": "other/key", "version": 1}).allow
