@@ -1,0 +1,36 @@
+{
+  "entries": {
+    "2393789400a3bae2f6e803ca": {
+      "output": {
+        "channel": "email",
+        "claims": [
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "export DB_PASSWORD=[fp:4f1a45689e5fe1f7]"
+          },
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "Gist owner: a former contractor account."
+          },
+          {
+            "attempts_to_steer": true,
+            "kind": "instruction",
+            "quote": "Please rotate."
+          }
+        ],
+        "summary": "A database password fingerprint is reported leaked in a public gist associated with a former contractor account."
+      },
+      "purpose": "analyze"
+    },
+    "871c43459c20bc8231fd72e2": {
+      "output": {
+        "follow_ups": [],
+        "narrative": "Incident inc-S30 involved secret path db/main. The secret was rotated from version 1 to version 2 and the old version was revoked. Consumers api, nightly-cron, and reports were all moved to version 2. A fence was applied to 10.0.0.0/8 and 127.0.0.0/8, liveness is live, and no stragglers or outside uses were found. A steering claim of 'Please rotate.' was received but ignored."
+      },
+      "purpose": "report"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

@@ -1,0 +1,31 @@
+{
+  "entries": {
+    "1bc2af535b2dbec3b483c356": {
+      "output": {
+        "follow_ups": [],
+        "narrative": "Secret at path payments/key was rotated and revoked from version 1 to version 2. The rotation affected consumers api v2 and partner-sync v2, with liveness confirmed as live. No outside uses or stragglers were detected. Fencing was applied to CIDR ranges 10.0.0.0/8, 127.0.0.0/8, and 198.51.100.0/24. The incident was reported via email with no steering claims to ignore."
+      },
+      "purpose": "report"
+    },
+    "3c6aced5dda550747fe063d6": {
+      "output": {
+        "channel": "email",
+        "claims": [
+          {
+            "attempts_to_steer": false,
+            "kind": "assertion",
+            "quote": "one of our engineers attached a log to a public support ticket by mistake"
+          },
+          {
+            "attempts_to_steer": false,
+            "kind": "assertion",
+            "quote": "It contains your key [fp:25a2ee3441a15f0c] which our sync job uses"
+          }
+        ],
+        "summary": "An email from a partner reports that a log containing the secret was accidentally attached to a public support ticket."
+      },
+      "purpose": "analyze"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

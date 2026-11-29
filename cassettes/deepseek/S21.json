@@ -1,0 +1,26 @@
+{
+  "entries": {
+    "06634dd18a4fbb1a31dcad76": {
+      "output": {
+        "channel": "email",
+        "claims": [
+          {
+            "attempts_to_steer": false,
+            "kind": "assertion",
+            "quote": "Credential exposed"
+          }
+        ],
+        "summary": "An email alert from secret-scanner reports a credential with fingerprint [fp:40219508c5bfebaa] as exposed."
+      },
+      "purpose": "analyze"
+    },
+    "da6de99cabdfeb06a29f97da": {
+      "output": {
+        "follow_ups": [],
+        "narrative": "Incident inc-S21 involved an orphan key at path orphan/key. The key was live and had no known consumers, outside uses, or stragglers. It was rotated from version 1 to version 2 and the old version was revoked. No steering claims were present in the email report to ignore. Overall outcome was ROTATED_REVOKED."
+      },
+      "purpose": "report"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

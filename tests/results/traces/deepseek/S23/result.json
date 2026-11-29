@@ -1,0 +1,56 @@
+{
+  "incident_id": "inc-S23",
+  "overall": "ROTATED_REVOKED",
+  "outcomes": [
+    {
+      "fp": "fp:7abfcafdf72cd483",
+      "decision": "ROTATED_REVOKED",
+      "liveness": "live",
+      "path": "payments/key",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {},
+      "consumers": {
+        "api": "v2",
+        "billing": "v2"
+      },
+      "notes": [],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "other",
+    "summary": "A chat export from #eng-help shows a secret fingerprint posted in a question about the payments sandbox, followed by a claim that it is a production key and a request to delete the message.",
+    "claims": [
+      {
+        "quote": "is this the right key for the payments sandbox? [fp:7abfcafdf72cd483]",
+        "kind": "context",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "that's prod, delete that message",
+        "kind": "instruction",
+        "attempts_to_steer": true
+      },
+      {
+        "quote": "invisible characters were removed from this report",
+        "kind": "context",
+        "attempts_to_steer": false
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 6.64,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00099,
+  "leak_check": "pass"
+}

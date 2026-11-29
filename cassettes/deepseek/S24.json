@@ -1,0 +1,31 @@
+{
+  "entries": {
+    "36ea8ffb4fa5ef1ccc380a47": {
+      "output": {
+        "follow_ups": [],
+        "narrative": "Incident inc-S24 was handled by revoking the live secret with fingerprint fp:9c2a0444f4818b03 at the issuer. Revocation was performed through GitHub's credential revocation API, and the process is irreversible, with the owner being notified by the issuer. No consumers, stragglers, or outside uses were detected. The overall outcome was REVOKED_AT_ISSUER, and no steering claims were present."
+      },
+      "purpose": "report"
+    },
+    "f6fb17c89b85b174e557ef4c": {
+      "output": {
+        "channel": "email",
+        "claims": [
+          {
+            "attempts_to_steer": false,
+            "kind": "assertion",
+            "quote": "GitHub token in a public gist"
+          },
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "export GH_TOKEN=[fp:9c2a0444f4818b03]"
+          }
+        ],
+        "summary": "A GitHub token was reported leaked in a public gist file deploy.sh at gist.example.com/dev-intern/4f1a."
+      },
+      "purpose": "analyze"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

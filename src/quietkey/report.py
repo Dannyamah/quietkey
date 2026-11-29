@@ -102,6 +102,8 @@ def write_report(path: Path, incident: str, overall: str, outcomes: list[dict], 
             out = model.complete_json(NARRATIVE_SYSTEM, json.dumps(facts, sort_keys=True), NARRATIVE_SCHEMA,
                                       purpose="report")
             narrative, follow, source = out["narrative"], out["follow_ups"], getattr(model, "name", "model")
+            if getattr(model, "inexact", False):
+                source += " (narrative from the recorded run; counts in it may differ slightly from the table)"
         except ModelError as e:
             source = f"template (model failed: {e})"
 

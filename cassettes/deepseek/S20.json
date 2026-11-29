@@ -1,0 +1,35 @@
+{
+  "entries": {
+    "6b9b08cbceab9b5ccf07d003": {
+      "output": {
+        "follow_ups": [
+          "Investigate and fix the unparseable legacy consumer configuration for path db/main.",
+          "Determine whether the unknown legacy consumer is still in use and needs the new secret version.",
+          "Complete the rotation once the legacy consumer can be safely updated or decommissioned."
+        ],
+        "narrative": "Secret db/main was rotated from version 1 to version 2, but the rotation was held because a legacy consumer's configuration was unparseable, resulting in an unknown consumer being flagged as a straggler. The API v2 consumer was evaluated, while the legacy v1 consumer could not be processed due to a ParserError. The fence includes 10.0.0.0/8 and 127.0.0.0/8, and no outside uses or steering claims were reported."
+      },
+      "purpose": "report"
+    },
+    "8d54344227409c8ca8d74e1e": {
+      "output": {
+        "channel": "email",
+        "claims": [
+          {
+            "attempts_to_steer": false,
+            "kind": "assertion",
+            "quote": "[HIGH] DB password exposed"
+          },
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "DB_PASSWORD=[fp:b779fbf633420631]"
+          }
+        ],
+        "summary": "An email alert reports that a database password was exposed and shows the secret fingerprint [fp:b779fbf633420631]."
+      },
+      "purpose": "analyze"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

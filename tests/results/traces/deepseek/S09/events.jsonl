@@ -1,0 +1,11 @@
+{"t": 0.0, "ts": 1795988388.941546, "step": "intake", "msg": "1 candidate secret(s): fp:dd4e98fd1922199f"}
+{"t": 1.15, "ts": 1795988390.089283, "step": "probe", "msg": "fp:dd4e98fd1922199f -> live (cache/redis v1)"}
+{"t": 1.15, "ts": 1795988390.090082, "step": "discover", "msg": "cache/redis: inventory consumers ['api', 'worker']"}
+{"t": 1.15, "ts": 1795988390.0907898, "step": "fence", "msg": "cache/redis v1 now accepted only from 10.0.0.0/8, 127.0.0.0/8; the leaked copy no longer works from anywhere else"}
+{"t": 1.15, "ts": 1795988390.092266, "step": "issue", "msg": "cache/redis: new version v2 (fp:2db1cb3c8c4d446d); old v1 stays valid"}
+{"t": 1.21, "ts": 1795988390.1522088, "step": "rollout", "msg": "api -> v2: healthy"}
+{"t": 1.27, "ts": 1795988390.214901, "step": "rollout", "msg": "worker -> v2: UNHEALTHY, rolling back to v1"}
+{"t": 1.34, "ts": 1795988390.2838411, "step": "observe", "msg": "cache/redis v1: watching access log, need 1.5s of silence inside our network (hold already certain; collecting stragglers)"}
+{"t": 2.88, "ts": 1795988391.8218591, "step": "observe", "msg": "old key still used by ['worker']"}
+{"t": 2.88, "ts": 1795988391.8225532, "step": "HOLD", "msg": "cache/redis v1 kept valid; v1 stays fenced to 10.0.0.0/8, 127.0.0.0/8; stragglers: worker (still configured with old version)"}
+{"t": 5.31, "ts": 1795988394.254771, "step": "decision", "msg": "ROTATED_HELD  (report: inc-S09.md, leak check: pass)"}

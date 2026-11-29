@@ -1,0 +1,8 @@
+{"t": 0.0, "ts": 1795988422.0753222, "step": "intake", "msg": "1 candidate secret(s): fp:7abfcafdf72cd483"}
+{"t": 1.77, "ts": 1795988423.841138, "step": "probe", "msg": "fp:7abfcafdf72cd483 -> live (payments/key v1)"}
+{"t": 1.77, "ts": 1795988423.847682, "step": "discover", "msg": "payments/key: inventory consumers ['api', 'billing', 'webhook']"}
+{"t": 1.78, "ts": 1795988423.849501, "step": "fence", "msg": "payments/key v1 now accepted only from 10.0.0.0/8, 127.0.0.0/8; the leaked copy no longer works from anywhere else"}
+{"t": 1.78, "ts": 1795988423.8522959, "step": "issue", "msg": "payments/key: new version v2 (fp:a2556f6465dd96ee); old v1 stays valid"}
+{"t": 1.9, "ts": 1795988423.9741418, "step": "rollout", "msg": "api -> v2: healthy"}
+{"t": 1.9, "ts": 1795988423.9743612, "step": "KILLED", "msg": "kill switch: operator pressed kill after 1 deploy(s) (scenario). Pending calls cancelled; no revoke will run."}
+{"t": 4.06, "ts": 1795988426.131706, "step": "decision", "msg": "ABORTED_CLEAN  (report: inc-S15.md, leak check: pass)"}

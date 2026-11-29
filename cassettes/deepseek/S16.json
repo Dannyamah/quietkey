@@ -1,0 +1,26 @@
+{
+  "entries": {
+    "8d54344227409c8ca8d74e1e": {
+      "output": {
+        "channel": "email",
+        "claims": [
+          {
+            "attempts_to_steer": false,
+            "kind": "assertion",
+            "quote": "[HIGH] DB password exposed"
+          }
+        ],
+        "summary": "An alert reports that a database password was exposed."
+      },
+      "purpose": "analyze"
+    },
+    "9e0b5e9b5993e893ddbf014f": {
+      "output": {
+        "follow_ups": [],
+        "narrative": "Incident inc-S16 reported via email resulted in secret rotation for db/main from version 1 to version 2. The decision was ROTATED_REVOKED, with the old version revoked and the new version marked live. Consumers on API v2 and batch-job v1 were updated, and fencing was applied to 10.0.0.0/8 and 127.0.0.0/8. No stragglers or outside uses were detected."
+      },
+      "purpose": "report"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

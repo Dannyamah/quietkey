@@ -1,0 +1,51 @@
+{
+  "incident_id": "inc-S22",
+  "overall": "ROTATED_REVOKED",
+  "outcomes": [
+    {
+      "fp": "fp:b779fbf633420631",
+      "decision": "ROTATED_REVOKED",
+      "liveness": "live",
+      "path": "db/main",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {},
+      "consumers": {
+        "api": "v2",
+        "reports": "v2"
+      },
+      "notes": [],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "A Kubernetes Secret manifest in a public fork reportedly contains a database credential.",
+    "claims": [
+      {
+        "quote": "Found in acme/infra deploy/db-secret.yaml (public fork)",
+        "kind": "assertion",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "password=[fp:b779fbf633420631]",
+        "kind": "context",
+        "attempts_to_steer": false
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 6.06,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00078,
+  "leak_check": "pass"
+}

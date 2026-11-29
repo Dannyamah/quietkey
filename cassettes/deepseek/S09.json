@@ -1,0 +1,30 @@
+{
+  "entries": {
+    "aca4b5781e237d2f74b30065": {
+      "output": {
+        "channel": "email",
+        "claims": [
+          {
+            "attempts_to_steer": false,
+            "kind": "assertion",
+            "quote": "REDIS_PASSWORD=[fp:dd4e98fd1922199f] found in a public CI log."
+          }
+        ],
+        "summary": "A Redis password fingerprint was reported leaked in a public CI log."
+      },
+      "purpose": "analyze"
+    },
+    "f15afa8bac193ac2971b1c12": {
+      "output": {
+        "follow_ups": [
+          "Investigate why worker failed health checks on version 2",
+          "Reconfigure worker to use the new secret version",
+          "Retry rotation after worker health is confirmed"
+        ],
+        "narrative": "Secret rotation for path cache/redis is incident inc-S09. The rotation was held: new version 2 was rolled back to version 1 because the worker failed health checks on v2, while the API consumer remained healthy. Worker is a straggler still configured with the old version. The decision is ROTATED_HELD with liveness live."
+      },
+      "purpose": "report"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

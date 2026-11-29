@@ -246,8 +246,16 @@ class ReplayModel:
 
     def complete_json(self, system, user, schema, purpose):
         k = _key(system, user, schema, purpose)
+        self.inexact = False
         if k not in self.cassette.entries:
-            raise ModelError(f"cassette miss for {purpose} ({k}); re-record with --model claude --record")
+            # The report's facts include live usage counts, which differ a little between runs.
+            # Reuse the one recorded narrative for this purpose and say so; never for analysis.
+            same = [e for e in self.cassette.entries.values() if e.get("purpose") == purpose]
+            if purpose != "report" or len(same) != 1:
+                raise ModelError(f"cassette miss for {purpose} ({k}); re-record with a live model and --record")
+            self.inexact = True
+            self.usage.calls += 1
+            return same[0]["output"]
         self.usage.calls += 1
         return self.cassette.entries[k]["output"]
 

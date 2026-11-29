@@ -1,0 +1,5 @@
+{"t": 0.0, "ts": 1795988478.153168, "step": "intake", "msg": "1 candidate secret(s): fp:9c2a0444f4818b03"}
+{"t": 1.38, "ts": 1795988479.5291038, "step": "probe", "msg": "fp:9c2a0444f4818b03 -> unknown"}
+{"t": 1.38, "ts": 1795988479.52978, "step": "issuer", "msg": "fp:9c2a0444f4818b03: github says live"}
+{"t": 1.38, "ts": 1795988479.530314, "step": "revoke", "msg": "fp:9c2a0444f4818b03: revoked via github credential revocation; github notifies the owner"}
+{"t": 3.57, "ts": 1795988481.720778, "step": "decision", "msg": "REVOKED_AT_ISSUER  (report: inc-S24.md, leak check: pass)"}

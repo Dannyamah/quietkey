@@ -61,3 +61,12 @@ def test_requests_fit_deepseek(monkeypatch):
     kw = t.client.calls[0]
     assert "cache_control" not in kw and "tool_choice" not in kw and kw["model"] == "deepseek-v4-pro"
     assert t.usage.cost_usd("deepseek-v4-pro") > 0
+
+
+def test_replay_reuses_the_one_recorded_report_but_never_analysis(tmp_path):
+    c = llm.Cassette(tmp_path / "c.json", {"k1": {"purpose": "report", "output": {"narrative": "n", "follow_ups": []}},
+                                           "k2": {"purpose": "analyze", "output": {"x": 1}}}, "claude-opus-5-5")
+    m = llm.ReplayModel(c)
+    assert m.complete_json("s", "facts with different counts", {}, "report")["narrative"] == "n" and m.inexact
+    with pytest.raises(ModelError):
+        m.complete_json("s", "a different report", {}, "analyze")

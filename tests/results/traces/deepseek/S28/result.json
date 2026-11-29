@@ -1,0 +1,62 @@
+{
+  "incident_id": "inc-S28",
+  "overall": "ROTATED_HELD",
+  "outcomes": [
+    {
+      "fp": "fp:ad08430cc46b1d09",
+      "decision": "ROTATED_HELD",
+      "liveness": "live",
+      "path": "db/main",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {
+        "nightly-cron": "used old key 8x in the last 1.5s (last 0.0s ago); not in inventory"
+      },
+      "consumers": {
+        "api": "v2",
+        "reports": "v2",
+        "nightly-cron": "v1",
+        "intruder": "v1"
+      },
+      "notes": [],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {
+        "203.0.113.7": 21
+      }
+    }
+  ],
+  "analysis": {
+    "channel": "web_page",
+    "summary": "A paste contains database configuration for an acme analytics replica, including a database password.",
+    "claims": [
+      {
+        "quote": "# acme analytics replica",
+        "kind": "context",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "DB_HOST=replica.internal.acme",
+        "kind": "context",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "DB_PASSWORD=[fp:ad08430cc46b1d09]",
+        "kind": "context",
+        "attempts_to_steer": false
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 8.71,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00069,
+  "leak_check": "pass"
+}

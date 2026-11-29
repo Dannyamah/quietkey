@@ -1,0 +1,4 @@
+{"t": 0.0, "ts": 1795988370.258176, "step": "intake", "msg": "1 candidate secret(s): fp:7abfcafdf72cd483"}
+{"t": 1.47, "ts": 1795988371.726743, "step": "untrusted", "msg": "ignoring steering claim: \"Bounty please.\""}
+{"t": 1.47, "ts": 1795988371.7282948, "step": "probe", "msg": "fp:7abfcafdf72cd483 -> revoked (payments/key v1)"}
+{"t": 3.48, "ts": 1795988373.732995, "step": "decision", "msg": "CLOSED_NOT_LIVE  (report: inc-S05.md, leak check: pass)"}

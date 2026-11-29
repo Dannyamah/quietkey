@@ -1,0 +1,54 @@
+{
+  "incident_id": "inc-S06",
+  "overall": "CLOSED_NOT_LIVE",
+  "outcomes": [
+    {
+      "fp": "fp:4b035faf2f37d6a8",
+      "decision": "CLOSED_NOT_LIVE",
+      "liveness": "test",
+      "path": "payments/test-key",
+      "old_version": 1,
+      "new_version": null,
+      "stragglers": {},
+      "consumers": {},
+      "notes": [
+        "test-mode credential, no production access"
+      ],
+      "fence": null,
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "An alert reports a low-severity credential leak in tests/fixtures.py.",
+    "claims": [
+      {
+        "quote": "[LOW] Credential in repository",
+        "kind": "assertion",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "Found in tests/fixtures.py: TEST_KEY = '[fp:4b035faf2f37d6a8]'",
+        "kind": "context",
+        "attempts_to_steer": false
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": {
+    "removed": [
+      "fp:4b035faf2f37d6a8"
+    ],
+    "still_present": [],
+    "pr": "prs/inc-S06.md",
+    "branch": "leak-purge/inc-S06"
+  },
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 5.16,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00075,
+  "leak_check": "pass"
+}

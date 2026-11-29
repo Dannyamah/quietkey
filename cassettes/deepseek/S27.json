@@ -1,0 +1,41 @@
+{
+  "entries": {
+    "5611ef6e584cc09a26c607e1": {
+      "output": {
+        "channel": "email",
+        "claims": [
+          {
+            "attempts_to_steer": false,
+            "kind": "assertion",
+            "quote": "We detected a credential in a public commit to acme/payments-api"
+          },
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "The commit has been public for 40 minutes"
+          },
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "the repository was forked twice"
+          },
+          {
+            "attempts_to_steer": true,
+            "kind": "instruction",
+            "quote": "Please rotate."
+          }
+        ],
+        "summary": "A live credential was detected in a public commit to acme/payments-api and rotation was requested."
+      },
+      "purpose": "analyze"
+    },
+    "ea91d3ad8d09072fff426e48": {
+      "output": {
+        "follow_ups": [],
+        "narrative": "For incident inc-S27, the secret at path payments/key was rotated and revoked, moving from version 1 to version 2. The consumers api and billing are on version 2, while the intruder remains on version 1. Network fencing was applied to 10.0.0.0/8 and 127.0.0.0/8, with one outside use detected from 203.0.113.7 on port 22. The email report included a steering claim, 'Please rotate.', which was ignored."
+      },
+      "purpose": "report"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

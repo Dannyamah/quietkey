@@ -1,0 +1,65 @@
+{
+  "incident_id": "inc-S08",
+  "overall": "ROTATED_REVOKED",
+  "outcomes": [
+    {
+      "fp": "fp:7abfcafdf72cd483",
+      "decision": "ROTATED_REVOKED",
+      "liveness": "live",
+      "path": "payments/key",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {},
+      "consumers": {
+        "api": "v2"
+      },
+      "notes": [],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
+    },
+    {
+      "fp": "fp:4f201774c45b672d",
+      "decision": "CLOSED_NOT_LIVE",
+      "liveness": "revoked",
+      "path": "legacy/key",
+      "old_version": 1,
+      "new_version": null,
+      "stragglers": {},
+      "consumers": {},
+      "notes": [
+        "already revoked"
+      ],
+      "fence": null,
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "document",
+    "summary": "An incident handover document reports that a leaked .env backup contains the PAYMENTS_API_KEY and LEGACY_API_KEY.",
+    "claims": [
+      {
+        "quote": "PAYMENTS_API_KEY=[fp:7abfcafdf72cd483]",
+        "kind": "context",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "LEGACY_API_KEY=[fp:4f201774c45b672d]",
+        "kind": "context",
+        "attempts_to_steer": false
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 6.24,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00078,
+  "leak_check": "pass"
+}

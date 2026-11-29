@@ -1,0 +1,30 @@
+{
+  "entries": {
+    "1bacf60926f442e5a27b91d5": {
+      "output": {
+        "channel": "email",
+        "claims": [
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "[ci] using installation token [fp:fc5f017a4760424a]"
+          }
+        ],
+        "summary": "A secret scanner email alert reports a GitHub App installation token leaked in a CI log."
+      },
+      "purpose": "analyze"
+    },
+    "a69cf9bccd10c583a259ac6a": {
+      "output": {
+        "follow_ups": [
+          "Notify the credential owner to revoke the GitHub token immediately.",
+          "Confirm with the owner that the credential has been revoked and no unauthorized use occurred.",
+          "Investigate how the unmanaged credential became associated with the secret-rotation system."
+        ],
+        "narrative": "Incident inc-S26 was assessed and determined to be OUT_OF_SCOPE. The credential in question, fp:fc5f017a4760424a, is a live GitHub credential that is not managed by quietkey. GitHub does not accept this token type for revocation, so quietkey cannot rotate or invalidate it automatically. No steering claims were present or ignored."
+      },
+      "purpose": "report"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

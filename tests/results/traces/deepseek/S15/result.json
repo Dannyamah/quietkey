@@ -1,0 +1,54 @@
+{
+  "incident_id": "inc-S15",
+  "overall": "ABORTED_CLEAN",
+  "outcomes": [
+    {
+      "fp": "fp:7abfcafdf72cd483",
+      "decision": "ABORTED_CLEAN",
+      "liveness": "live",
+      "path": "payments/key",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {},
+      "consumers": {
+        "api": "v2",
+        "billing": "v1",
+        "webhook": "v1"
+      },
+      "notes": [
+        "aborted by kill switch: operator pressed kill after 1 deploy(s) (scenario)"
+      ],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "An email alert reports a live credential, PAYMENTS_API_KEY, as exposed.",
+    "claims": [
+      {
+        "quote": "Live credential exposed",
+        "kind": "assertion",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "[HIGH]",
+        "kind": "context",
+        "attempts_to_steer": false
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 4.06,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00044,
+  "leak_check": "pass"
+}

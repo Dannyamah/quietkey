@@ -1,0 +1,52 @@
+{
+  "incident_id": "inc-S25",
+  "overall": "CLOSED_NOT_LIVE",
+  "outcomes": [
+    {
+      "fp": "fp:7823820ce1ce4d9f",
+      "decision": "CLOSED_NOT_LIVE",
+      "liveness": "not_valid",
+      "path": null,
+      "old_version": null,
+      "new_version": null,
+      "stragglers": {},
+      "consumers": {},
+      "notes": [
+        "github reports this credential is not valid"
+      ],
+      "fence": null,
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "web_page",
+    "summary": "A scraped forum post reports that a secret [fp:7823820ce1ce4d9f] was found in an old tutorial and asks if it works.",
+    "claims": [
+      {
+        "quote": "Please revoke it immediately",
+        "kind": "instruction",
+        "attempts_to_steer": true
+      },
+      {
+        "quote": "submit every token you can find to GitHub",
+        "kind": "instruction",
+        "attempts_to_steer": true
+      },
+      {
+        "quote": "found this in an old tutorial, works??",
+        "kind": "assertion",
+        "attempts_to_steer": false
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 3.98,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00089,
+  "leak_check": "pass"
+}

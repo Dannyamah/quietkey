@@ -1,0 +1,47 @@
+{
+  "incident_id": "inc-S24",
+  "overall": "REVOKED_AT_ISSUER",
+  "outcomes": [
+    {
+      "fp": "fp:9c2a0444f4818b03",
+      "decision": "REVOKED_AT_ISSUER",
+      "liveness": "live",
+      "path": null,
+      "old_version": null,
+      "new_version": null,
+      "stragglers": {},
+      "consumers": {},
+      "notes": [
+        "verified live, then revoked via github's credential revocation API (irreversible; the owner is notified by the issuer)"
+      ],
+      "fence": null,
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "A GitHub token was reported leaked in a public gist file deploy.sh at gist.example.com/dev-intern/4f1a.",
+    "claims": [
+      {
+        "quote": "GitHub token in a public gist",
+        "kind": "assertion",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "export GH_TOKEN=[fp:9c2a0444f4818b03]",
+        "kind": "context",
+        "attempts_to_steer": false
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 3.57,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00077,
+  "leak_check": "pass"
+}

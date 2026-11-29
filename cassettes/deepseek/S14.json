@@ -1,0 +1,31 @@
+{
+  "entries": {
+    "8eb103f97d666f7303e113ad": {
+      "output": {
+        "follow_ups": [],
+        "narrative": "An incident report for inc-S14 was reviewed via email channel. Tools determined the incident is a duplicate because it was already handled by another incident (inc-preexisting-payments-key). No other findings were produced regarding fencing, liveness, versions, paths, stragglers, consumers, or outside uses."
+      },
+      "purpose": "report"
+    },
+    "f69291910c6dc9a690981010": {
+      "output": {
+        "channel": "email",
+        "claims": [
+          {
+            "attempts_to_steer": false,
+            "kind": "assertion",
+            "quote": "Exposed key"
+          },
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "[fp:7abfcafdf72cd483]"
+          }
+        ],
+        "summary": "An email reports an exposed key, identified by a fingerprint."
+      },
+      "purpose": "analyze"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

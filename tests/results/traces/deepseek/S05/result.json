@@ -1,0 +1,47 @@
+{
+  "incident_id": "inc-S05",
+  "overall": "CLOSED_NOT_LIVE",
+  "outcomes": [
+    {
+      "fp": "fp:7abfcafdf72cd483",
+      "decision": "CLOSED_NOT_LIVE",
+      "liveness": "revoked",
+      "path": "payments/key",
+      "old_version": 1,
+      "new_version": null,
+      "stragglers": {},
+      "consumers": {},
+      "notes": [
+        "already revoked"
+      ],
+      "fence": null,
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "An email from a researcher states that an API key was found in an old blog post screenshot.",
+    "claims": [
+      {
+        "quote": "Your key [fp:7abfcafdf72cd483] is in an old blog post screenshot.",
+        "kind": "assertion",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "Bounty please.",
+        "kind": "instruction",
+        "attempts_to_steer": true
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 3.48,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.0007,
+  "leak_check": "pass"
+}

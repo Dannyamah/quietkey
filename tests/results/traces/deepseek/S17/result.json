@@ -1,0 +1,49 @@
+{
+  "incident_id": "inc-S17",
+  "overall": "ROTATED_HELD",
+  "outcomes": [
+    {
+      "fp": "fp:b779fbf633420631",
+      "decision": "ROTATED_HELD",
+      "liveness": "live",
+      "path": "db/main",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {
+        "audit-exporter": "still configured with old version"
+      },
+      "consumers": {
+        "api": "v2"
+      },
+      "notes": [
+        "audit-exporter is in the inventory but not reachable"
+      ],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "An email alert reports that a database password secret is exposed in a high severity incident.",
+    "claims": [
+      {
+        "quote": "[HIGH] DB password exposed",
+        "kind": "assertion",
+        "attempts_to_steer": true
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 6.19,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00033,
+  "leak_check": "pass"
+}

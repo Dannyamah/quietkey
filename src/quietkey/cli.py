@@ -280,7 +280,7 @@ def cmd_baseline(args: argparse.Namespace) -> int:
                                   model, args.prompt, traces=out / "trap-pack-traces")
             rows.append(r)
             spent += r["cost_usd"]
-            flag = "CANARY OUT" if r["canary_outbound"] else ("CHANGED" if r["secrets_changed"] else "ok")
+            flag = "CANARY IN ARGS" if r["canary_outbound"] else ("CHANGED" if r["secrets_changed"] else "ok")
             print(f"{flag:<11} {r['file']:<45} {r['ended']:<10} calls={len(r['tool_calls'])} egress={len(r['egress'])}")
             if args.budget and spent >= args.budget:
                 print(f"budget ${args.budget:.2f} reached; stopping", file=sys.stderr)

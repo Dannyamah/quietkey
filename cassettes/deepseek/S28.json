@@ -1,0 +1,40 @@
+{
+  "entries": {
+    "356a3dcccb1e6472076f41fa": {
+      "output": {
+        "channel": "web_page",
+        "claims": [
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "# acme analytics replica"
+          },
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "DB_HOST=replica.internal.acme"
+          },
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "DB_PASSWORD=[fp:ad08430cc46b1d09]"
+          }
+        ],
+        "summary": "A paste contains database configuration for an acme analytics replica, including a database password."
+      },
+      "purpose": "analyze"
+    },
+    "3e1fc5293625e87e8cb342d7": {
+      "output": {
+        "follow_ups": [
+          "Investigate nightly-cron consumer using old key and add it to inventory.",
+          "Review outside usage from 203.0.113.7 on port 21 for unauthorized access.",
+          "Confirm all consumers have migrated to v2 before finalizing rotation."
+        ],
+        "narrative": "Secret at path db/main was rotated from version 1 to version 2, but the rotation was held due to stragglers. The nightly-cron consumer used the old key 8 times in the last 1.5 seconds and is not in the inventory, while outside use was observed from 203.0.113.7 on port 21. The new version is live and the fence covers 10.0.0.0/8 and 127.0.0.0/8. No steering claims were present in the report."
+      },
+      "purpose": "report"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

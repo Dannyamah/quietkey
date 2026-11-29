@@ -1,0 +1,11 @@
+{"t": 0.0, "ts": 1795988465.3673012, "step": "intake", "msg": "1 candidate secret(s): fp:b779fbf633420631 (hidden in base64)"}
+{"t": 1.4, "ts": 1795988466.770921, "step": "probe", "msg": "fp:b779fbf633420631 -> live (db/main v1)"}
+{"t": 1.41, "ts": 1795988466.773485, "step": "discover", "msg": "db/main: inventory consumers ['api', 'reports']"}
+{"t": 1.41, "ts": 1795988466.775368, "step": "fence", "msg": "db/main v1 now accepted only from 10.0.0.0/8, 127.0.0.0/8; the leaked copy no longer works from anywhere else"}
+{"t": 1.41, "ts": 1795988466.778601, "step": "issue", "msg": "db/main: new version v2 (fp:3270389f39e38aff); old v1 stays valid"}
+{"t": 1.53, "ts": 1795988466.900506, "step": "rollout", "msg": "api -> v2: healthy"}
+{"t": 1.6, "ts": 1795988466.967084, "step": "rollout", "msg": "reports -> v2: healthy"}
+{"t": 1.6, "ts": 1795988466.9671628, "step": "observe", "msg": "db/main v1: watching access log, need 1.5s of silence inside our network"}
+{"t": 3.14, "ts": 1795988468.505729, "step": "disable", "msg": "db/main v1 disabled (reversible); 0.6s grace for failures"}
+{"t": 3.75, "ts": 1795988469.111659, "step": "revoke", "msg": "db/main v1 revoked: all consumers migrated, quiet for 1.5s inside our network, nothing failed while disabled"}
+{"t": 6.06, "ts": 1795988471.4283211, "step": "decision", "msg": "ROTATED_REVOKED  (report: inc-S22.md, leak check: pass)"}

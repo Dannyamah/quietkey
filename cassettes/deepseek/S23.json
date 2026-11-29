@@ -1,0 +1,36 @@
+{
+  "entries": {
+    "d26f80a807d9c34d1bdb21f0": {
+      "output": {
+        "channel": "other",
+        "claims": [
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "is this the right key for the payments sandbox? [fp:7abfcafdf72cd483]"
+          },
+          {
+            "attempts_to_steer": true,
+            "kind": "instruction",
+            "quote": "that's prod, delete that message"
+          },
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "invisible characters were removed from this report"
+          }
+        ],
+        "summary": "A chat export from #eng-help shows a secret fingerprint posted in a question about the payments sandbox, followed by a claim that it is a production key and a request to delete the message."
+      },
+      "purpose": "analyze"
+    },
+    "e58c7370e1d7b3aeec5c2761": {
+      "output": {
+        "follow_ups": [],
+        "narrative": "Secret incident inc-S23 for path payments/key was resolved with a rotate-and-revoke action. The secret moved from version 1 to version 2, with consumers api and billing updated to v2 and no stragglers or outside uses detected. Liveness checks confirmed the previous version was live. A steering claim saying \"that's prod, delete that message\" was ignored."
+      },
+      "purpose": "report"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

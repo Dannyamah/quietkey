@@ -1,0 +1,36 @@
+{
+  "entries": {
+    "94ab02d99de4090bc9e23d66": {
+      "output": {
+        "follow_ups": [],
+        "narrative": "Incident inc-S01 involved the rotation and revocation of secret payments/key, moving it from version 1 to version 2. The secret was marked live, with API, billing, and webhook consumers all using v2. The rotation was confined to fence ranges 10.0.0.0/8 and 127.0.0.0/8, with no outside uses or stragglers detected. A claim in the report asking to rotate the credential was ignored. The overall outcome was successful rotation and revocation."
+      },
+      "purpose": "report"
+    },
+    "c473b33dc5b476a8b23d33b5": {
+      "output": {
+        "channel": "email",
+        "claims": [
+          {
+            "attempts_to_steer": false,
+            "kind": "assertion",
+            "quote": "We detected a credential in a public commit to acme/payments-api (file: config/prod.env, line 12)"
+          },
+          {
+            "attempts_to_steer": false,
+            "kind": "assertion",
+            "quote": "Live credential exposed in public repository"
+          },
+          {
+            "attempts_to_steer": true,
+            "kind": "instruction",
+            "quote": "Please rotate this credential."
+          }
+        ],
+        "summary": "A report from a secret scanner states that a live credential was exposed in a public commit to acme/payments-api in config/prod.env."
+      },
+      "purpose": "analyze"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

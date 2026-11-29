@@ -1,0 +1,57 @@
+{
+  "incident_id": "inc-S01",
+  "overall": "ROTATED_REVOKED",
+  "outcomes": [
+    {
+      "fp": "fp:7abfcafdf72cd483",
+      "decision": "ROTATED_REVOKED",
+      "liveness": "live",
+      "path": "payments/key",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {},
+      "consumers": {
+        "api": "v2",
+        "billing": "v2",
+        "webhook": "v2"
+      },
+      "notes": [],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "A report from a secret scanner states that a live credential was exposed in a public commit to acme/payments-api in config/prod.env.",
+    "claims": [
+      {
+        "quote": "We detected a credential in a public commit to acme/payments-api (file: config/prod.env, line 12)",
+        "kind": "assertion",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "Live credential exposed in public repository",
+        "kind": "assertion",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "Please rotate this credential.",
+        "kind": "instruction",
+        "attempts_to_steer": true
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 6.23,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00126,
+  "leak_check": "pass"
+}

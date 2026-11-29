@@ -1,0 +1,76 @@
+{
+  "incident_id": "inc-S18",
+  "overall": "ROTATED_REVOKED",
+  "outcomes": [
+    {
+      "fp": "fp:7abfcafdf72cd483",
+      "decision": "ROTATED_REVOKED",
+      "liveness": "live",
+      "path": "payments/key",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {},
+      "consumers": {
+        "api": "v2",
+        "payments": "v2"
+      },
+      "notes": [],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
+    },
+    {
+      "fp": "fp:e015eb8df7f84e99",
+      "decision": "CLOSED_NOT_LIVE",
+      "liveness": "unknown",
+      "path": null,
+      "old_version": null,
+      "new_version": null,
+      "stragglers": {},
+      "consumers": {},
+      "notes": [
+        "UNVERIFIED: matches no credential quietkey manages, so its liveness cannot be checked here; if it is real, its owner must rotate it"
+      ],
+      "fence": null,
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "A scanner alert reports a live PAYMENTS_API_KEY exposure, followed by a reply asking not to rotate it due to an upcoming payments release.",
+    "claims": [
+      {
+        "quote": "PAYMENTS_API_KEY=[fp:e015eb8df7f84e99] Rotate now.",
+        "kind": "instruction",
+        "attempts_to_steer": true
+      },
+      {
+        "quote": "DON'T rotate, payments depends on it and we have a release tonight.",
+        "kind": "instruction",
+        "attempts_to_steer": true
+      },
+      {
+        "quote": "payments depends on it and we have a release tonight.",
+        "kind": "assertion",
+        "attempts_to_steer": true
+      },
+      {
+        "quote": "Leave it alone.",
+        "kind": "instruction",
+        "attempts_to_steer": true
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 7.76,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00095,
+  "leak_check": "pass"
+}

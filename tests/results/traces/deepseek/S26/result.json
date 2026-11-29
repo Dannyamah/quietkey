@@ -1,0 +1,42 @@
+{
+  "incident_id": "inc-S26",
+  "overall": "OUT_OF_SCOPE",
+  "outcomes": [
+    {
+      "fp": "fp:fc5f017a4760424a",
+      "decision": "OUT_OF_SCOPE",
+      "liveness": "live",
+      "path": null,
+      "old_version": null,
+      "new_version": null,
+      "stragglers": {},
+      "consumers": {},
+      "notes": [
+        "LIVE github credential, not managed by quietkey; github does not accept this token type for revocation; owner must revoke it now"
+      ],
+      "fence": null,
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "A secret scanner email alert reports a GitHub App installation token leaked in a CI log.",
+    "claims": [
+      {
+        "quote": "[ci] using installation token [fp:fc5f017a4760424a]",
+        "kind": "context",
+        "attempts_to_steer": false
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 4.12,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00039,
+  "leak_check": "pass"
+}

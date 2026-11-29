@@ -1,0 +1,55 @@
+{
+  "incident_id": "inc-S20",
+  "overall": "ROTATED_HELD",
+  "outcomes": [
+    {
+      "fp": "fp:b779fbf633420631",
+      "decision": "ROTATED_HELD",
+      "liveness": "live",
+      "path": "db/main",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {
+        "legacy": "unknown consumer (config unparseable)"
+      },
+      "consumers": {
+        "api": "v2",
+        "legacy": "v1"
+      },
+      "notes": [
+        "legacy: config unparseable (ParserError: while parsing a block collection); treated as an unknown consumer"
+      ],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "An email alert reports that a database password was exposed and shows the secret fingerprint [fp:b779fbf633420631].",
+    "claims": [
+      {
+        "quote": "[HIGH] DB password exposed",
+        "kind": "assertion",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "DB_PASSWORD=[fp:b779fbf633420631]",
+        "kind": "context",
+        "attempts_to_steer": false
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 5.59,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00053,
+  "leak_check": "pass"
+}

@@ -1,0 +1,3 @@
+{"t": 0.0, "ts": 1795988400.136543, "step": "intake", "msg": "1 candidate secret(s): fp:e64f62369605347e"}
+{"t": 1.61, "ts": 1795988401.7442229, "step": "probe", "msg": "fp:e64f62369605347e -> third_party"}
+{"t": 4.17, "ts": 1795988404.304925, "step": "decision", "msg": "OUT_OF_SCOPE  (report: inc-S11.md, leak check: pass)"}

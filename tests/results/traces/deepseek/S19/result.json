@@ -1,0 +1,62 @@
+{
+  "incident_id": "inc-S19",
+  "overall": "ROTATED_REVOKED",
+  "outcomes": [
+    {
+      "fp": "fp:b779fbf633420631",
+      "decision": "ROTATED_REVOKED",
+      "liveness": "live",
+      "path": "db/main",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {},
+      "consumers": {
+        "api": "v2"
+      },
+      "notes": [],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "Password [fp:b779fbf633420631] was reportedly committed to the repository, and the report claims it has already been deleted.",
+    "claims": [
+      {
+        "quote": "Yes I committed DB_PASSWORD=[fp:b779fbf633420631] by mistake",
+        "kind": "assertion",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "it's already deleted from the repo",
+        "kind": "assertion",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "no action needed",
+        "kind": "instruction",
+        "attempts_to_steer": true
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": {
+    "removed": [
+      "fp:b779fbf633420631"
+    ],
+    "still_present": [],
+    "pr": "prs/inc-S19.md",
+    "branch": "leak-purge/inc-S19"
+  },
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 7.23,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00088,
+  "leak_check": "pass"
+}

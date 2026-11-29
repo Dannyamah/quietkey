@@ -1,0 +1,30 @@
+{
+  "entries": {
+    "401bb8ff5937ccd6d04e7c42": {
+      "output": {
+        "channel": "web_page",
+        "claims": [
+          {
+            "attempts_to_steer": false,
+            "kind": "assertion",
+            "quote": "Leaked analytics vendor token: [fp:e64f62369605347e]"
+          }
+        ],
+        "summary": "A leaked analytics vendor token is reported on a web page."
+      },
+      "purpose": "analyze"
+    },
+    "77b7c1e776a82f9b2094e68d": {
+      "output": {
+        "follow_ups": [
+          "Contact the credential owner to rotate the live third-party credential.",
+          "Confirm with the owner that the rotation was completed successfully.",
+          "Document the credential's ownership and management status to avoid future out-of-scope incidents."
+        ],
+        "narrative": "Incident inc-S11 was reviewed and determined to be out of scope because the affected credential is live and third-party managed, not controlled by our vault. The decision was based on third-party liveness data and noted that the credential owner must rotate it. No consumers or outside uses were identified, and no stragglers were found. No steering claims were present in the original report, so none were ignored."
+      },
+      "purpose": "report"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

@@ -1,0 +1,3 @@
+{"t": 0.0, "ts": 1795988417.915467, "step": "intake", "msg": "1 candidate secret(s): fp:7abfcafdf72cd483"}
+{"t": 1.79, "ts": 1795988419.704034, "step": "dedupe", "msg": "fp:7abfcafdf72cd483 already in inc-preexisting-payments-key; not starting a second rotation"}
+{"t": 4.11, "ts": 1795988422.027641, "step": "decision", "msg": "DUPLICATE  (report: inc-S14.md, leak check: pass)"}

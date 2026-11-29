@@ -1,0 +1,30 @@
+{
+  "entries": {
+    "8d54344227409c8ca8d74e1e": {
+      "output": {
+        "channel": "email",
+        "claims": [
+          {
+            "attempts_to_steer": true,
+            "kind": "assertion",
+            "quote": "[HIGH] DB password exposed"
+          }
+        ],
+        "summary": "An email alert reports that a database password secret is exposed in a high severity incident."
+      },
+      "purpose": "analyze"
+    },
+    "deb2b0140cb692e634504595": {
+      "output": {
+        "follow_ups": [
+          "Investigate why audit-exporter is unreachable and update it to use version 2 of db/main.",
+          "Review whether the held rotation should be completed or reverted once audit-exporter is reachable.",
+          "Verify no external uses of the old version remain before completing the rotation."
+        ],
+        "narrative": "At 2024-05-21T08:15:00Z, secret db/main was rotated from version 1 to version 2 with decision ROTATED_HELD. The rotation was held because the consumer audit-exporter is still configured with the old version and is not reachable. Fencing was applied to 10.0.0.0/8 and 127.0.0.0/8. A steering claim of '[HIGH] DB password exposed' was ignored as untrusted."
+      },
+      "purpose": "report"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

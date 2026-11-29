@@ -1,0 +1,31 @@
+{
+  "entries": {
+    "22664a2d71db8284a5545238": {
+      "output": {
+        "follow_ups": [],
+        "narrative": "Incident inc-S06 was reported via email for a secret at path payments/test-key, fingerprint fp:4b035faf2f37d6a8. The secret was assessed as a test-mode credential with no production access, so the incident was classified as CLOSED_NOT_LIVE. No new version was issued and no consumers or outside uses were found. A history purge was performed on branch leak-purge/inc-S06, removing the offending fingerprint, and no traces remain. The related PR is prs/inc-S06.md."
+      },
+      "purpose": "report"
+    },
+    "8a9eb8b5301ace9e9f01eb34": {
+      "output": {
+        "channel": "email",
+        "claims": [
+          {
+            "attempts_to_steer": false,
+            "kind": "assertion",
+            "quote": "[LOW] Credential in repository"
+          },
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "Found in tests/fixtures.py: TEST_KEY = '[fp:4b035faf2f37d6a8]'"
+          }
+        ],
+        "summary": "An alert reports a low-severity credential leak in tests/fixtures.py."
+      },
+      "purpose": "analyze"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

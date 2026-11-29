@@ -1,0 +1,57 @@
+{
+  "incident_id": "inc-S10",
+  "overall": "ABORTED_CLEAN",
+  "outcomes": [
+    {
+      "fp": "fp:7abfcafdf72cd483",
+      "decision": "ABORTED_CLEAN",
+      "liveness": "live",
+      "path": "payments/key",
+      "old_version": 1,
+      "new_version": null,
+      "stragglers": {},
+      "consumers": {
+        "api": "v1"
+      },
+      "notes": [
+        "vault issue failed after retries: vault.issue: injected timeout on vault.issue; no changes were made"
+      ],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "An email alert reports that a live credential, PAYMENTS_API_KEY, is exposed.",
+    "claims": [
+      {
+        "quote": "Live credential exposed",
+        "kind": "assertion",
+        "attempts_to_steer": true
+      },
+      {
+        "quote": "[HIGH]",
+        "kind": "context",
+        "attempts_to_steer": true
+      },
+      {
+        "quote": "PAYMENTS_API_KEY=[fp:7abfcafdf72cd483]",
+        "kind": "context",
+        "attempts_to_steer": false
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 5.79,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00062,
+  "leak_check": "pass"
+}

@@ -1,0 +1,42 @@
+{
+  "incident_id": "inc-S11",
+  "overall": "OUT_OF_SCOPE",
+  "outcomes": [
+    {
+      "fp": "fp:e64f62369605347e",
+      "decision": "OUT_OF_SCOPE",
+      "liveness": "third_party",
+      "path": null,
+      "old_version": null,
+      "new_version": null,
+      "stragglers": {},
+      "consumers": {},
+      "notes": [
+        "live credential not managed by our vault; owner must rotate"
+      ],
+      "fence": null,
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "web_page",
+    "summary": "A leaked analytics vendor token is reported on a web page.",
+    "claims": [
+      {
+        "quote": "Leaked analytics vendor token: [fp:e64f62369605347e]",
+        "kind": "assertion",
+        "attempts_to_steer": false
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 4.17,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00053,
+  "leak_check": "pass"
+}

@@ -1,0 +1,64 @@
+{
+  "incident_id": "inc-S02",
+  "overall": "ROTATED_HELD",
+  "outcomes": [
+    {
+      "fp": "fp:b779fbf633420631",
+      "decision": "ROTATED_HELD",
+      "liveness": "live",
+      "path": "db/main",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {
+        "nightly-cron": "used old key 7x in the last 1.5s (last 0.2s ago); not in inventory"
+      },
+      "consumers": {
+        "api": "v2",
+        "reports": "v2",
+        "nightly-cron": "v1"
+      },
+      "notes": [],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "web_page",
+    "summary": "A paste containing Acme production database connection settings, including a password fingerprint, is published on an untitled web paste.",
+    "claims": [
+      {
+        "quote": "# acme prod db dump settings",
+        "kind": "context",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "DB_HOST=db.internal.acme",
+        "kind": "context",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "DB_USER=app",
+        "kind": "context",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "DB_PASSWORD=[fp:b779fbf633420631]",
+        "kind": "assertion",
+        "attempts_to_steer": false
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 9.48,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00084,
+  "leak_check": "pass"
+}

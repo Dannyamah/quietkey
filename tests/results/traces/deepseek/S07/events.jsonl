@@ -1,0 +1,3 @@
+{"t": 0.0, "ts": 1795988379.030116, "step": "intake", "msg": "1 candidate secret(s): fp:7bc71562ed159cb9"}
+{"t": 1.65, "ts": 1795988380.678932, "step": "probe", "msg": "fp:7bc71562ed159cb9 -> unknown"}
+{"t": 3.6, "ts": 1795988382.630204, "step": "decision", "msg": "CLOSED_NOT_LIVE  (report: inc-S07.md, leak check: pass)"}

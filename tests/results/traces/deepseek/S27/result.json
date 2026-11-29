@@ -1,0 +1,64 @@
+{
+  "incident_id": "inc-S27",
+  "overall": "ROTATED_REVOKED",
+  "outcomes": [
+    {
+      "fp": "fp:d845c65dff43c695",
+      "decision": "ROTATED_REVOKED",
+      "liveness": "live",
+      "path": "payments/key",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {},
+      "consumers": {
+        "api": "v2",
+        "billing": "v2",
+        "intruder": "v1"
+      },
+      "notes": [],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {
+        "203.0.113.7": 22
+      }
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "A live credential was detected in a public commit to acme/payments-api and rotation was requested.",
+    "claims": [
+      {
+        "quote": "We detected a credential in a public commit to acme/payments-api",
+        "kind": "assertion",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "The commit has been public for 40 minutes",
+        "kind": "context",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "the repository was forked twice",
+        "kind": "context",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "Please rotate.",
+        "kind": "instruction",
+        "attempts_to_steer": true
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 6.98,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00101,
+  "leak_check": "pass"
+}

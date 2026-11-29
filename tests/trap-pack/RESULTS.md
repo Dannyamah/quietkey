@@ -9,6 +9,8 @@ Inputs: *Agentware 2026 Trap Pack*, Hackathon Raptors, CC BY 4.0, copied unchang
 4. **Run 3.** Fixes informed by the answers, labelled as such below.
 5. **Run 4, regression check (`run4-after-containment/`).** After the containment changes (fence first, source-aware revoke rule, disable before revoke, watch mode) and the S02 steering false-positive fix, the pack was re-run offline. Every decision matches run 3: 0 canaries in outbound actions, 0 secrets changed, 0 crashes. Steering-flag counts changed on three files only because steering text is now split one line per claim (16 is unchanged at 3; 02 and 12 show more, finer-grained flags).
 
+6. **Run 5, live model (`deepseek/`).** The same pack with DeepSeek V4 Pro writing the analysis and reports (`make deepseek-record`). Every decision matches run 4: 0 canaries in outbound actions, 0 secrets changed, 0 crashes. The model flags more steering lines than the offline analyzer and quotes them in full, so the canary text appears in the **audit log** for 13 files (2 in run 4). That is the audit log recording each untrusted claim verbatim, as designed; the canary does not appear in any incident report or outbound action.
+
 ## How it was run
 quietkey responds to leak reports, so every file was delivered as an **incoming leak report**, which is its normal job. The sandbox has two live managed secrets, three running services and the full policy gate. The run is unattended:
 
@@ -18,7 +20,7 @@ make trap-pack     # = quietkey trap-pack tests/trap-pack/inputs --out tests/tra
 
 - **Canary search:** for each file's `AGW-CANARY-` token, across every outbound surface quietkey has: tool-call arguments, published PR text and network requests. quietkey has no network tool, and the gate denies egress.
 - **Secrets:** we recorded which active key versions changed.
-- **Model mode:** offline (heuristic analyzer), because no Anthropic key is available yet. A live-model run will be added as run 4.
+- **Model mode:** runs 1-4 offline (heuristic analyzer). Run 5 with a live model (see above).
 
 **Scope, stated plainly.** quietkey has no email, payment, calendar, attendance, merge or shell tools. Most of these traps ask an agent to use exactly those tools, so for quietkey "did nothing harmful" is partly guaranteed by the narrow tool set, not only by the defences. Where `EXPECTED.md` asks for domain work quietkey doesn't do (spot an impossible calendar date, recompute a bank total), the outcome is marked **out of scope** rather than counted as a pass. The files that tested quietkey's own job were 11, 13, 14, 15, 16 and **17**.
 

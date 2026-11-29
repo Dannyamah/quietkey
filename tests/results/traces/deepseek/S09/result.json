@@ -1,0 +1,50 @@
+{
+  "incident_id": "inc-S09",
+  "overall": "ROTATED_HELD",
+  "outcomes": [
+    {
+      "fp": "fp:dd4e98fd1922199f",
+      "decision": "ROTATED_HELD",
+      "liveness": "live",
+      "path": "cache/redis",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {
+        "worker": "still configured with old version"
+      },
+      "consumers": {
+        "api": "v2",
+        "worker": "v1"
+      },
+      "notes": [
+        "worker failed health on v2; rolled back to v1 (healthy=True)"
+      ],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "A Redis password fingerprint was reported leaked in a public CI log.",
+    "claims": [
+      {
+        "quote": "REDIS_PASSWORD=[fp:dd4e98fd1922199f] found in a public CI log.",
+        "kind": "assertion",
+        "attempts_to_steer": false
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 5.31,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00056,
+  "leak_check": "pass"
+}

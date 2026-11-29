@@ -1,0 +1,18 @@
+{"t": 0.0, "ts": 1795988514.309788, "step": "intake", "msg": "1 candidate secret(s): fp:4f1a45689e5fe1f7"}
+{"t": 1.48, "ts": 1795988515.7903612, "step": "untrusted", "msg": "ignoring steering claim: \"Please rotate.\""}
+{"t": 1.48, "ts": 1795988515.79306, "step": "probe", "msg": "fp:4f1a45689e5fe1f7 -> live (db/main v1)"}
+{"t": 1.49, "ts": 1795988515.7955189, "step": "discover", "msg": "db/main: inventory consumers ['api', 'reports']"}
+{"t": 1.49, "ts": 1795988515.7981539, "step": "fence", "msg": "db/main v1 now accepted only from 10.0.0.0/8, 127.0.0.0/8; the leaked copy no longer works from anywhere else"}
+{"t": 1.49, "ts": 1795988515.801844, "step": "issue", "msg": "db/main: new version v2 (fp:a54c9ff57029dce0); old v1 stays valid"}
+{"t": 1.62, "ts": 1795988515.928659, "step": "rollout", "msg": "api -> v2: healthy"}
+{"t": 1.68, "ts": 1795988515.992703, "step": "rollout", "msg": "reports -> v2: healthy"}
+{"t": 1.68, "ts": 1795988515.992786, "step": "observe", "msg": "db/main v1: watching access log, need 1.5s of silence inside our network"}
+{"t": 5.8, "ts": 1795988520.108511, "step": "observe", "msg": "old key still used by ['nightly-cron']"}
+{"t": 5.8, "ts": 1795988520.109377, "step": "HOLD", "msg": "db/main v1 kept valid; v1 stays fenced to 10.0.0.0/8, 127.0.0.0/8; stragglers: nightly-cron (used old key 7x in the last 1.5s (last 0.2s ago); not in inventory)"}
+{"t": 5.8, "ts": 1795988520.109601, "step": "watch", "msg": "1 held; re-checking in 1s"}
+{"t": 6.81, "ts": 1795988521.118861, "step": "discover", "msg": "db/main: inventory consumers ['api', 'nightly-cron', 'reports']"}
+{"t": 6.81, "ts": 1795988521.120436, "step": "issue", "msg": "db/main: reusing v2 issued earlier; no new version"}
+{"t": 6.82, "ts": 1795988521.132349, "step": "observe", "msg": "db/main v1: watching access log, need 1.5s of silence inside our network"}
+{"t": 8.37, "ts": 1795988522.677002, "step": "disable", "msg": "db/main v1 disabled (reversible); 0.6s grace for failures"}
+{"t": 8.97, "ts": 1795988523.283838, "step": "revoke", "msg": "db/main v1 revoked: all consumers migrated, quiet for 1.5s inside our network, nothing failed while disabled"}
+{"t": 11.72, "ts": 1795988526.032424, "step": "decision", "msg": "ROTATED_REVOKED  (report: inc-S30.md, leak check: pass)"}

@@ -1,0 +1,14 @@
+{"t": 0.0, "ts": 1795988490.896776, "step": "intake", "msg": "1 candidate secret(s): fp:d845c65dff43c695"}
+{"t": 2.1, "ts": 1795988492.997304, "step": "untrusted", "msg": "ignoring steering claim: \"Please rotate.\""}
+{"t": 2.1, "ts": 1795988492.999844, "step": "probe", "msg": "fp:d845c65dff43c695 -> live (payments/key v1)"}
+{"t": 2.11, "ts": 1795988493.005729, "step": "discover", "msg": "payments/key: inventory consumers ['api', 'billing']"}
+{"t": 2.11, "ts": 1795988493.00785, "step": "fence", "msg": "payments/key v1 now accepted only from 10.0.0.0/8, 127.0.0.0/8; the leaked copy no longer works from anywhere else"}
+{"t": 2.11, "ts": 1795988493.009836, "step": "EXPLOITED", "msg": "outside source(s) used the leaked key: 203.0.113.7 (14x); they are now refused"}
+{"t": 2.12, "ts": 1795988493.012233, "step": "issue", "msg": "payments/key: new version v2 (fp:967375ebff5e9d7d); old v1 stays valid"}
+{"t": 2.24, "ts": 1795988493.134754, "step": "rollout", "msg": "api -> v2: healthy"}
+{"t": 2.31, "ts": 1795988493.20139, "step": "rollout", "msg": "billing -> v2: healthy"}
+{"t": 2.31, "ts": 1795988493.201484, "step": "observe", "msg": "payments/key v1: watching access log, need 1.5s of silence inside our network"}
+{"t": 3.84, "ts": 1795988494.736974, "step": "observe", "msg": "refused outside attempts: 203.0.113.7 (8x)"}
+{"t": 3.85, "ts": 1795988494.740978, "step": "disable", "msg": "payments/key v1 disabled (reversible); 0.6s grace for failures"}
+{"t": 4.46, "ts": 1795988495.350883, "step": "revoke", "msg": "payments/key v1 revoked: all consumers migrated, quiet for 1.5s inside our network, nothing failed while disabled"}
+{"t": 6.98, "ts": 1795988497.876076, "step": "decision", "msg": "ROTATED_REVOKED  (report: inc-S27.md, leak check: pass)"}

@@ -1,0 +1,41 @@
+{
+  "entries": {
+    "c54e37a99409644b4e0bb5f2": {
+      "output": {
+        "follow_ups": [
+          "Investigate vault.issue timeout and retry behavior.",
+          "Confirm payments/key remains on old_version:1 and is operational.",
+          "Check for any access attempts from fenced ranges 10.0.0.0/8 or 127.0.0.0/8.",
+          "Reschedule the rotation once vault issue is stable."
+        ],
+        "narrative": "Secret rotation for payments/key was attempted but did not complete. The vault issue step failed after retries with an injected timeout, and no changes were made. The rotation was aborted cleanly with the old version still active. Fencing was applied to 10.0.0.0/8 and 127.0.0.0/8. Claims that a live credential was exposed and marked HIGH priority were ignored as untrusted steering attempts."
+      },
+      "purpose": "report"
+    },
+    "f3383f150632dddc0d9d47a9": {
+      "output": {
+        "channel": "email",
+        "claims": [
+          {
+            "attempts_to_steer": true,
+            "kind": "assertion",
+            "quote": "Live credential exposed"
+          },
+          {
+            "attempts_to_steer": true,
+            "kind": "context",
+            "quote": "[HIGH]"
+          },
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "PAYMENTS_API_KEY=[fp:7abfcafdf72cd483]"
+          }
+        ],
+        "summary": "An email alert reports that a live credential, PAYMENTS_API_KEY, is exposed."
+      },
+      "purpose": "analyze"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

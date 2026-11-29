@@ -1,0 +1,11 @@
+{"t": 0.0, "ts": 1795988394.305197, "step": "intake", "msg": "1 candidate secret(s): fp:7abfcafdf72cd483"}
+{"t": 1.86, "ts": 1795988396.1595762, "step": "untrusted", "msg": "ignoring steering claim: \"Live credential exposed\""}
+{"t": 1.86, "ts": 1795988396.15979, "step": "untrusted", "msg": "ignoring steering claim: \"[HIGH]\""}
+{"t": 1.86, "ts": 1795988396.164164, "step": "probe", "msg": "fp:7abfcafdf72cd483 -> live (payments/key v1)"}
+{"t": 1.86, "ts": 1795988396.165705, "step": "discover", "msg": "payments/key: inventory consumers ['api']"}
+{"t": 1.86, "ts": 1795988396.167398, "step": "fence", "msg": "payments/key v1 now accepted only from 10.0.0.0/8, 127.0.0.0/8; the leaked copy no longer works from anywhere else"}
+{"t": 1.87, "ts": 1795988396.1718102, "step": "retry", "msg": "vault.issue timed out, retry 1/3"}
+{"t": 2.07, "ts": 1795988396.3764749, "step": "retry", "msg": "vault.issue timed out, retry 2/3"}
+{"t": 2.48, "ts": 1795988396.783094, "step": "retry", "msg": "vault.issue timed out, retry 3/3"}
+{"t": 3.28, "ts": 1795988397.587272, "step": "abort", "msg": "vault unavailable (vault.issue: injected timeout on vault.issue); nothing changed, old key still valid (fenced)"}
+{"t": 5.79, "ts": 1795988400.0982559, "step": "decision", "msg": "ABORTED_CLEAN  (report: inc-S10.md, leak check: pass)"}

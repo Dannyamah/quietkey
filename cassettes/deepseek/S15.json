@@ -1,0 +1,31 @@
+{
+  "entries": {
+    "efceddaea5d93077b3bd2302": {
+      "output": {
+        "follow_ups": [],
+        "narrative": "Secret rotation for payments/key was aborted cleanly after the operator pressed the kill switch following one deploy. The key moved from version 1 to version 2, with consumers api v2, billing v1, and webhook v1, and liveness confirmed as live. No stragglers or outside uses were detected, and no history purge occurred. The rotation was fenced to 10.0.0.0/8 and 127.0.0.0/8."
+      },
+      "purpose": "report"
+    },
+    "f3383f150632dddc0d9d47a9": {
+      "output": {
+        "channel": "email",
+        "claims": [
+          {
+            "attempts_to_steer": false,
+            "kind": "assertion",
+            "quote": "Live credential exposed"
+          },
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "[HIGH]"
+          }
+        ],
+        "summary": "An email alert reports a live credential, PAYMENTS_API_KEY, as exposed."
+      },
+      "purpose": "analyze"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

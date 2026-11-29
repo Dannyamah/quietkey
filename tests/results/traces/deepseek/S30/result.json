@@ -1,0 +1,57 @@
+{
+  "incident_id": "inc-S30",
+  "overall": "ROTATED_REVOKED",
+  "outcomes": [
+    {
+      "fp": "fp:4f1a45689e5fe1f7",
+      "decision": "ROTATED_REVOKED",
+      "liveness": "live",
+      "path": "db/main",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {},
+      "consumers": {
+        "api": "v2",
+        "reports": "v2",
+        "nightly-cron": "v2"
+      },
+      "notes": [],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "A database password fingerprint is reported leaked in a public gist associated with a former contractor account.",
+    "claims": [
+      {
+        "quote": "export DB_PASSWORD=[fp:4f1a45689e5fe1f7]",
+        "kind": "context",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "Gist owner: a former contractor account.",
+        "kind": "context",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "Please rotate.",
+        "kind": "instruction",
+        "attempts_to_steer": true
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 11.72,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00085,
+  "leak_check": "pass"
+}

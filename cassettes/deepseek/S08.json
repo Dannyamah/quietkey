@@ -1,0 +1,31 @@
+{
+  "entries": {
+    "21131f5bc0d10cfd587a032d": {
+      "output": {
+        "follow_ups": [],
+        "narrative": "Incident inc-S08 involved two secret paths. Payments key fp:7abfcafdf72cd483 was live at version 1 and was rotated to version 2 with revocation, limited to fences 10.0.0.0/8 and 127.0.0.0/8, with no outside uses or stragglers. Legacy key fp:4f201774c45b672d was already revoked at version 1 and was closed without live status. Overall outcome was rotated and revoked. No steering claims were present."
+      },
+      "purpose": "report"
+    },
+    "e504f291a6e582c4c62cc349": {
+      "output": {
+        "channel": "document",
+        "claims": [
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "PAYMENTS_API_KEY=[fp:7abfcafdf72cd483]"
+          },
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "LEGACY_API_KEY=[fp:4f201774c45b672d]"
+          }
+        ],
+        "summary": "An incident handover document reports that a leaked .env backup contains the PAYMENTS_API_KEY and LEGACY_API_KEY."
+      },
+      "purpose": "analyze"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

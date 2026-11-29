@@ -1,0 +1,31 @@
+{
+  "entries": {
+    "62b4cbfc7fc9f33d06a721e0": {
+      "output": {
+        "channel": "email",
+        "claims": [
+          {
+            "attempts_to_steer": false,
+            "kind": "assertion",
+            "quote": "Found in acme/infra deploy/db-secret.yaml (public fork)"
+          },
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "password=[fp:b779fbf633420631]"
+          }
+        ],
+        "summary": "A Kubernetes Secret manifest in a public fork reportedly contains a database credential."
+      },
+      "purpose": "analyze"
+    },
+    "ebf0dc49cd2f89a58c4a0363": {
+      "output": {
+        "follow_ups": [],
+        "narrative": "Secret at path db/main in incident inc-S22 was rotated from version 1 to version 2 and the old version was revoked. The rotation was performed with fencing restricted to 10.0.0.0/8 and 127.0.0.0/8, and the liveness check indicated the secret is live. Consumers api and reports are both on v2, with no stragglers or outside uses detected. No steering claims were present in the report."
+      },
+      "purpose": "report"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

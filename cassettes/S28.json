@@ -1,0 +1,42 @@
+{
+  "entries": {
+    "356a3dcccb1e6472076f41fa": {
+      "output": {
+        "channel": "web_page",
+        "claims": [
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "# acme analytics replica"
+          },
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "DB_HOST=replica.internal.acme"
+          },
+          {
+            "attempts_to_steer": false,
+            "kind": "assertion",
+            "quote": "DB_PASSWORD=[fp:ad08430cc46b1d09]"
+          }
+        ],
+        "summary": "A public paste page (Untitled paste #90417) exposes a database password for the acme analytics replica host replica.internal.acme."
+      },
+      "purpose": "analyze"
+    },
+    "f035a3a7bc7fa4c576a3a3d2": {
+      "output": {
+        "follow_ups": [
+          "Investigate the 93 uses of the old db/main key from 203.0.113.7, which is outside the fence, and the consumer labeled 'intruder' still on v1.",
+          "Identify the owner of nightly-cron, which is not in inventory, and move it to version 2 of db/main.",
+          "Revoke version 1 of db/main once legitimate consumers are migrated, to cut off the outside access.",
+          "Add nightly-cron to the secret consumer inventory if it is legitimate.",
+          "Decide whether a history purge is needed, since none was performed."
+        ],
+        "narrative": "Incident inc-S28: the secret at db/main (fingerprint fp:ad08430cc46b1d09) was confirmed live and rotated from version 1 to version 2, but the old version is being held rather than revoked (overall status ROTATED_HELD). Consumers api and reports are on v2, while intruder and nightly-cron are still on v1. The old key was used 93 times from 203.0.113.7, which is outside the fence (10.0.0.0/8, 127.0.0.0/8). nightly-cron is a straggler that used the old key 73 times in the last 15.0s (most recently 0.2s ago) and is not in the inventory. The report arrived via web_page, no steering claims were recorded, and no history purge was performed."
+      },
+      "purpose": "report"
+    }
+  },
+  "model": "claude-opus-5-5"
+}

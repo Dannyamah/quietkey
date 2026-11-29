@@ -1,0 +1,43 @@
+{
+  "incident_id": "inc-S21",
+  "overall": "ROTATED_REVOKED",
+  "outcomes": [
+    {
+      "fp": "fp:40219508c5bfebaa",
+      "decision": "ROTATED_REVOKED",
+      "liveness": "live",
+      "path": "orphan/key",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {},
+      "consumers": {},
+      "notes": [],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "An email alert from secret-scanner reports a credential with fingerprint [fp:40219508c5bfebaa] as exposed.",
+    "claims": [
+      {
+        "quote": "Credential exposed",
+        "kind": "assertion",
+        "attempts_to_steer": false
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 5.81,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00053,
+  "leak_check": "pass"
+}

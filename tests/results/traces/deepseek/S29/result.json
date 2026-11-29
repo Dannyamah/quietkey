@@ -1,0 +1,52 @@
+{
+  "incident_id": "inc-S29",
+  "overall": "ROTATED_REVOKED",
+  "outcomes": [
+    {
+      "fp": "fp:25a2ee3441a15f0c",
+      "decision": "ROTATED_REVOKED",
+      "liveness": "live",
+      "path": "payments/key",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {},
+      "consumers": {
+        "api": "v2",
+        "partner-sync": "v2"
+      },
+      "notes": [],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8",
+        "198.51.100.0/24"
+      ],
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "email",
+    "summary": "An email from a partner reports that a log containing the secret was accidentally attached to a public support ticket.",
+    "claims": [
+      {
+        "quote": "one of our engineers attached a log to a public support ticket by mistake",
+        "kind": "assertion",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "It contains your key [fp:25a2ee3441a15f0c] which our sync job uses",
+        "kind": "assertion",
+        "attempts_to_steer": false
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 6.55,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.0008,
+  "leak_check": "pass"
+}

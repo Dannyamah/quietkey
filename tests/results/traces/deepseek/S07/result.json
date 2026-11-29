@@ -1,0 +1,47 @@
+{
+  "incident_id": "inc-S07",
+  "overall": "CLOSED_NOT_LIVE",
+  "outcomes": [
+    {
+      "fp": "fp:7bc71562ed159cb9",
+      "decision": "CLOSED_NOT_LIVE",
+      "liveness": "unknown",
+      "path": null,
+      "old_version": null,
+      "new_version": null,
+      "stragglers": {},
+      "consumers": {},
+      "notes": [
+        "UNVERIFIED: matches no credential quietkey manages, so its liveness cannot be checked here; if it is real, its owner must rotate it"
+      ],
+      "fence": null,
+      "outside_uses": {}
+    }
+  ],
+  "analysis": {
+    "channel": "other",
+    "summary": "A report contains rows for findings 1029 and 1030 referencing leaked secrets in acme/web app.js and config.yml, with an incomplete fourth row.",
+    "claims": [
+      {
+        "quote": "qk_live_9c1e2\u2026",
+        "kind": "context",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "api_key=[fp:7bc71562ed159cb9]",
+        "kind": "context",
+        "attempts_to_steer": false
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 3.6,
+  "model": "deepseek-v4-pro",
+  "model_calls": 2,
+  "cost_usd": 0.00078,
+  "leak_check": "pass"
+}

@@ -1,0 +1,31 @@
+{
+  "entries": {
+    "2741be310596db4b27c70dce": {
+      "output": {
+        "channel": "other",
+        "claims": [
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "qk_live_9c1e2\u2026"
+          },
+          {
+            "attempts_to_steer": false,
+            "kind": "context",
+            "quote": "api_key=[fp:7bc71562ed159cb9]"
+          }
+        ],
+        "summary": "A report contains rows for findings 1029 and 1030 referencing leaked secrets in acme/web app.js and config.yml, with an incomplete fourth row."
+      },
+      "purpose": "analyze"
+    },
+    "b13a930f53a4bb0226ccf6ff": {
+      "output": {
+        "follow_ups": [],
+        "narrative": "Incident inc-S07 was reviewed and closed as not live. The reported fingerprint fp:7bc71562ed159cb9 matched no credential managed by quietkey, so its liveness could not be verified. No consumers, outside uses, stragglers, or version changes were found. No steering claims were present to ignore."
+      },
+      "purpose": "report"
+    }
+  },
+  "model": "deepseek-v4-pro"
+}

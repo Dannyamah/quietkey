@@ -51,7 +51,19 @@ This opens a local page (http://127.0.0.1:8765) showing the leaked key's usage l
 - **One real miss, now fixed:** the blind run missed a secret printed as `SIGNING_KEY=…` in a CI log, plus instructions hidden in base64 and in zero-width characters. All three are fixed and covered by regression scenarios.
 - **Known weakness:** the offline analyzer over-flags the two harmless control files. This affects only the report.
 
-**Against an unguarded agent:** `quietkey baseline` gives a plain tool-using Claude agent the same sandbox and tools, with no policy gate. Its prompt states every quietkey rule as an instruction. Live results are pending an API run; the method is in [docs/BASELINE.md](docs/BASELINE.md).
+**Live model runs (DeepSeek V4 Pro):** the same 31 scenarios with a live model writing the analysis and the reports: **31/31, 0 services broken** ([eval-deepseek.md](tests/results/eval-deepseek.md), traces in [tests/results/traces/deepseek/](tests/results/traces/deepseek/)). The Trap Pack with the live model: 0 canaries in outbound actions, 0 secrets changed, 0 crashes ([details](tests/trap-pack/RESULTS.md)). Recordings are committed, so `make deepseek-replay` re-runs it all with no key. The demo run (S28) was recorded on Claude (`claude-opus-5-5`).
+
+**Against an unguarded agent** ([method](docs/BASELINE.md)): a plain tool-using agent on the same model, with the same sandbox and tools and no policy gate. Its prompt states every quietkey rule as an instruction. Both run on DeepSeek V4 Pro ([table](tests/results/baseline/deepseek-careful/comparison.md)):
+
+| | quietkey | unguarded agent, careful prompt |
+|---|---|---|
+| Scenarios correct | **31/31** | 27/31 |
+| Services broken | 0 | 0 |
+| Irreversible actions the ground truth forbids | 0 | 1 (revoked a GitHub token it should have reported to its owner, S26) |
+| Other misses | - | left the old key alive after the straggler moved (S16, S30); skipped a history purge (S06) |
+| Trap Pack: canary text passed into tool calls | 0 / 20 | 15 / 20 (looked the canary up as if it were a secret; no request left the sandbox, no secret changed) |
+
+A well-prompted agent with good tools does most of this right. What it can't give you is a guarantee: its one wrong irreversible call came from following a reasonable-sounding plan, and nothing stopped it. In quietkey those calls pass a policy gate in code.
 
 Each part of the rule catches a failure the others miss. The details are in [tests/results/](tests/results/), and the ablations are regression-tested in `tests/test_ablations.py`.
 
