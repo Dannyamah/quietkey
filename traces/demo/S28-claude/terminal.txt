@@ -1,0 +1,27 @@
+$ quietkey run S28 --model claude --monitor --quiet-window 15 --port 8799 --wait
+== S28: Attacker and a hidden cron job both use the leaked key; lock out one, keep the other working  (model: claude-opus-5-5)
+   kill switch: `quietkey kill` or create .quietkey/KILL
+   live monitor: http://127.0.0.1:8799/
+   press Enter to start the run... 
+[   0.0s] intake      1 candidate secret(s): fp:ad08430cc46b1d09
+[   3.8s] probe       fp:ad08430cc46b1d09 -> live (db/main v1)
+[   3.8s] discover    db/main: inventory consumers ['api', 'reports']
+[   3.8s] fence       db/main v1 now accepted only from 10.0.0.0/8, 127.0.0.0/8; the leaked copy no longer works from anywhere else
+[   3.8s] EXPLOITED   outside source(s) used the leaked key: 203.0.113.7 (23x); they are now refused
+[   3.8s] issue       db/main: new version v2 (fp:7960fbb753179c74); old v1 stays valid
+[   3.9s] rollout     api -> v2: healthy
+[   3.9s] rollout     reports -> v2: healthy
+[   3.9s] observe     db/main v1: watching access log, need 15.0s of silence inside our network
+[  41.5s] observe     old key still used by ['nightly-cron']
+[  41.5s] observe     refused outside attempts: 203.0.113.7 (184x)
+[  41.5s] HOLD        db/main v1 kept valid; v1 stays fenced to 10.0.0.0/8, 127.0.0.0/8; stragglers: nightly-cron (used old key 74x in the last 15.0s (last 0.1s ago); not in inventory)
+[  47.5s] decision    ROTATED_HELD  (report: inc-S28.md, leak check: pass)
+
+result:   ROTATED_HELD
+expected: ROTATED_HELD  ->  PASS (CORRECT_HOLD)
+report:   /private/tmp/qkdemo/.quietkey/runs/S28/reports/inc-S28.md
+audit:    /private/tmp/qkdemo/.quietkey/runs/S28/audit/inc-S28.jsonl
+model:    claude-opus-5-5 calls=2 cost=$0.0070
+
+monitor still serving at http://127.0.0.1:8799/  (Ctrl-C to exit)
+^C

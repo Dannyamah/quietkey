@@ -70,3 +70,15 @@ def test_replay_reuses_the_one_recorded_report_but_never_analysis(tmp_path):
     assert m.complete_json("s", "facts with different counts", {}, "report")["narrative"] == "n" and m.inexact
     with pytest.raises(ModelError):
         m.complete_json("s", "a different report", {}, "analyze")
+
+
+def test_dotenv_fills_missing_keys_and_never_overrides(tmp_path, monkeypatch):
+    from quietkey.cli import load_dotenv
+    monkeypatch.setenv("QK_SET", "shell")
+    monkeypatch.delenv("QK_NEW", raising=False)
+    monkeypatch.delenv("QK_EMPTY", raising=False)
+    (tmp_path / ".env").write_text("# c\nQK_SET=file\nexport QK_NEW='v1'\nQK_EMPTY=\n")
+    assert load_dotenv(tmp_path / ".env") == ["QK_NEW"]
+    import os
+    assert os.environ["QK_SET"] == "shell" and os.environ["QK_NEW"] == "v1" and "QK_EMPTY" not in os.environ
+    monkeypatch.delenv("QK_NEW")

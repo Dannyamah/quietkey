@@ -1,5 +1,17 @@
 # AGENT.md: quietkey
 
+## At a glance
+- **Track:** E: Developer Workflow.
+- **Models:** Claude Opus 5.5 (`claude-opus-5-5`, the default and the demo run) and DeepSeek V4 Pro (`deepseek-v4-pro`, the full live evaluation and the unguarded-agent comparison). Either is optional: without a key the same pipeline runs with an offline analyzer and makes identical decisions.
+- **Permissions:** the agent can only call the tools in the table below, each scoped by the policy gate in code (`src/quietkey/policy.py`):
+  - **Secrets:** only the vault paths matched to this incident's fingerprints (P1). Revoke needs usage evidence (P2) and a prior disable (P10). At most 3 issues per incident (P7).
+  - **Services:** only those in the inventory for those paths (P1).
+  - **Network:** no general network tool. Egress only to allowlisted hosts (P4), and only `api.github.com` when `--github` is passed.
+  - **Git:** history rewrite only on a mirror clone; never a push to a protected branch (P5).
+  - **Model:** no tools at all, and no secret values (P6).
+  - **Untrusted text:** values derived from the report can only be used for lookups (TAINT).
+  - **Kill switch:** after a kill every call is refused, except re-enabling a version this incident disabled.
+
 ## What it does
 When a leaked secret is reported, it confirms the secret is live, maps every service that uses it, rotates it, rolls it out with health checks, and revokes the old key only after proving nothing still uses it. It then purges the secret from git history in a PR and writes an incident report. It runs unattended from trigger to final decision. See [SCENARIOS.md](SCENARIOS.md) for the terminal decisions.
 

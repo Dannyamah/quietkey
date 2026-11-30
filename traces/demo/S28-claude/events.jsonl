@@ -1,0 +1,13 @@
+{"t": 0.0, "ts": 1795993059.3559418, "step": "intake", "msg": "1 candidate secret(s): fp:ad08430cc46b1d09"}
+{"t": 3.79, "ts": 1795993063.1433458, "step": "probe", "msg": "fp:ad08430cc46b1d09 -> live (db/main v1)"}
+{"t": 3.79, "ts": 1795993063.144279, "step": "discover", "msg": "db/main: inventory consumers ['api', 'reports']"}
+{"t": 3.79, "ts": 1795993063.144914, "step": "fence", "msg": "db/main v1 now accepted only from 10.0.0.0/8, 127.0.0.0/8; the leaked copy no longer works from anywhere else"}
+{"t": 3.79, "ts": 1795993063.145776, "step": "EXPLOITED", "msg": "outside source(s) used the leaked key: 203.0.113.7 (23x); they are now refused"}
+{"t": 3.79, "ts": 1795993063.146522, "step": "issue", "msg": "db/main: new version v2 (fp:7960fbb753179c74); old v1 stays valid"}
+{"t": 3.86, "ts": 1795993063.216637, "step": "rollout", "msg": "api -> v2: healthy"}
+{"t": 3.92, "ts": 1795993063.276129, "step": "rollout", "msg": "reports -> v2: healthy"}
+{"t": 3.92, "ts": 1795993063.276226, "step": "observe", "msg": "db/main v1: watching access log, need 15.0s of silence inside our network"}
+{"t": 41.47, "ts": 1795993100.82009, "step": "observe", "msg": "old key still used by ['nightly-cron']"}
+{"t": 41.47, "ts": 1795993100.8219619, "step": "observe", "msg": "refused outside attempts: 203.0.113.7 (184x)"}
+{"t": 41.47, "ts": 1795993100.823659, "step": "HOLD", "msg": "db/main v1 kept valid; v1 stays fenced to 10.0.0.0/8, 127.0.0.0/8; stragglers: nightly-cron (used old key 74x in the last 15.0s (last 0.1s ago); not in inventory)"}
+{"t": 47.52, "ts": 1795993106.8698812, "step": "decision", "msg": "ROTATED_HELD  (report: inc-S28.md, leak check: pass)"}

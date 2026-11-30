@@ -16,6 +16,7 @@ from .world import Scenario, find_scenario, list_scenarios
 DEFAULT_STATE = Path(".quietkey")
 CASSETTES = Path(__file__).resolve().parents[2] / "cassettes"
 RESULTS = Path(__file__).resolve().parents[2] / "tests" / "results"
+TRACES = Path(__file__).resolve().parents[2] / "traces"
 
 
 def _kill_file(state: Path) -> Path:
@@ -153,7 +154,7 @@ def cmd_eval(args: argparse.Namespace) -> int:
         result, v = run_scenario(sc, args.state / "runs" / sc.id, model, None, ablation=args.ablation)
         verdicts.append(v)
         if args.ablation == "none":
-            _save_trace(sc, result, RESULTS / "traces" / args.model / sc.id)
+            _save_trace(sc, result, TRACES / args.model / sc.id)
         print(f"{'PASS' if v.passed else 'FAIL'}  {v.scenario:<4} {v.cell:<17} {v.duration_s:5.1f}s  {v.title}")
         for f in v.failures:
             print(f"        - {f}")
@@ -327,7 +328,28 @@ def _add_model_args(p: argparse.ArgumentParser) -> None:
                    help="weaken the revoke rule to measure what it prevents (evaluation only)")
 
 
+def load_dotenv(path: Path) -> list[str]:
+    """Read KEY=VALUE lines from a .env file into the environment. Variables already set win.
+    Returns the names it set (never the values)."""
+    import os
+
+    if not path.is_file():
+        return []
+    names = []
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.removeprefix("export ").split("=", 1)
+        k, v = k.strip(), v.strip().strip("\"'")
+        if k and v and k not in os.environ:
+            os.environ[k] = v
+            names.append(k)
+    return names
+
+
 def main(argv: list[str] | None = None) -> int:
+    load_dotenv(Path(".env"))
     ap = argparse.ArgumentParser(prog="quietkey", description=__doc__)
     ap.add_argument("--version", action="version", version=f"quietkey {__version__}")
     ap.add_argument("--state", type=Path, default=DEFAULT_STATE, help="state directory (default .quietkey)")

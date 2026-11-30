@@ -1,0 +1,6 @@
+name = "quietkey"
+track = "E: Developer Workflow"
+pitch = "An agent that handles a leaked secret unattended: it locks the attacker out within seconds, rotates the key, and revokes the old one only once nothing of ours still uses it, so the fix never causes the outage."
+repo = "https://github.com/Dannyamah/quietkey"
+license = "MIT"
+models = ["claude-opus-5-5", "deepseek-v4-pro"]

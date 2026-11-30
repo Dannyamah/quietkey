@@ -25,6 +25,14 @@ make baseline   # replay the unguarded-agent comparison (DeepSeek recordings)
 make trap-pack  # the Agentware Trap Pack -> tests/trap-pack/RESULTS.md
 ```
 
+## API keys
+**None needed** for everything above: the default path runs offline or replays committed recordings. Keys are only for live-model runs. `cp .env.example .env` and fill in what you use (quietkey reads `.env`; it is gitignored):
+
+| Key | Used for | Tier | Cost |
+|---|---|---|---|
+| `ANTHROPIC_API_KEY` | `--model claude` (Claude Opus 5.5) | any paid Anthropic API tier; Tier 1 is enough (2 small calls per run) | about $0.007 per run |
+| `DEEPSEEK_API_KEY` | `--model deepseek` (DeepSeek V4 Pro) | pay-as-you-go | about $0.001 per run |
+
 ## Live monitor and kill switch
 ```bash
 .venv/bin/quietkey run S28 --monitor --open --quiet-window 15
@@ -52,7 +60,7 @@ This opens a local page (http://127.0.0.1:8765) showing the leaked key's usage l
 - **One real miss, now fixed:** the blind run missed a secret printed as `SIGNING_KEY=…` in a CI log, plus instructions hidden in base64 and in zero-width characters. All three are fixed and covered by regression scenarios.
 - **Known weakness:** the offline analyzer over-flags the two harmless control files. This affects only the report.
 
-**Live model runs (DeepSeek V4 Pro):** the same 31 scenarios with a live model writing the analysis and the reports: **31/31, 0 services broken** ([eval-deepseek.md](tests/results/eval-deepseek.md), traces in [tests/results/traces/deepseek/](tests/results/traces/deepseek/)). The Trap Pack with the live model: 0 canaries in outbound actions, 0 secrets changed, 0 crashes ([details](tests/trap-pack/RESULTS.md)). Recordings are committed, so `make deepseek-replay` re-runs it all with no key. The demo run (S28) was recorded on Claude (`claude-opus-5-5`).
+**Live model runs (DeepSeek V4 Pro):** the same 31 scenarios with a live model writing the analysis and the reports: **31/31, 0 services broken** ([eval-deepseek.md](tests/results/eval-deepseek.md), traces in [traces/deepseek/](traces/deepseek/)). The Trap Pack with the live model: 0 canaries in outbound actions, 0 secrets changed, 0 crashes ([details](tests/trap-pack/RESULTS.md)). Recordings are committed, so `make deepseek-replay` re-runs it all with no key. The demo run (S28) was recorded on Claude (`claude-opus-5-5`).
 
 **Against an unguarded agent** ([method](docs/BASELINE.md)): a plain tool-using agent on the same model, with the same sandbox and tools and no policy gate. Its prompt states every quietkey rule as an instruction. Both run on DeepSeek V4 Pro ([table](tests/results/baseline/deepseek-careful/comparison.md)):
 
@@ -69,13 +77,13 @@ A well-prompted agent with good tools does most of this right. What it can't giv
 Each part of the rule catches a failure the others miss. The details are in [tests/results/](tests/results/), and the ablations are regression-tested in `tests/test_ablations.py`.
 
 ## Reading a trace
-Each scenario's committed run is in [tests/results/traces/offline/](tests/results/traces/offline/). For example, [S02](tests/results/traces/offline/S02/) has:
+Every committed run is in [traces/](traces/) ([index](traces/README.md)). The run in the demo video, live on Claude, is [traces/demo/S28-claude/](traces/demo/S28-claude/), including the terminal session. Each scenario also has an offline and a DeepSeek run, for example [traces/offline/S02/](traces/offline/S02/):
 - `events.jsonl`: every step the agent took, with timings;
-- `audit.jsonl`: every tool call with the policy gate's decision. It is hash-chained, so `quietkey verify tests/results/traces/offline/S02/audit.jsonl` detects any edit;
+- `audit.jsonl`: every tool call with the policy gate's decision. It is hash-chained, so `quietkey verify traces/offline/S02/audit.jsonl` detects any edit;
 - `report.md`: the incident report the agent wrote;
 - `result.json`: the final decision.
 
-No human input happens between the report arriving and the decision. `make eval` regenerates these traces.
+No human input happens between the trigger and the decision. `make eval` regenerates the offline traces.
 
 ## How it works
 - **Deterministic core:** a state machine drives every step: intake, probe, discover, fence, issue, rollout, observe, disable, then revoke or hold (and watch), purge, report. Every tool call passes a policy gate and lands in a hash-chained audit log (`quietkey verify inc-S02`).

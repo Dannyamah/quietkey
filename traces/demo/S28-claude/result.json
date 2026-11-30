@@ -1,0 +1,62 @@
+{
+  "incident_id": "inc-S28",
+  "overall": "ROTATED_HELD",
+  "outcomes": [
+    {
+      "fp": "fp:ad08430cc46b1d09",
+      "decision": "ROTATED_HELD",
+      "liveness": "live",
+      "path": "db/main",
+      "old_version": 1,
+      "new_version": 2,
+      "stragglers": {
+        "nightly-cron": "used old key 74x in the last 15.0s (last 0.1s ago); not in inventory"
+      },
+      "consumers": {
+        "api": "v2",
+        "reports": "v2",
+        "nightly-cron": "v1",
+        "intruder": "v1"
+      },
+      "notes": [],
+      "fence": [
+        "10.0.0.0/8",
+        "127.0.0.0/8"
+      ],
+      "outside_uses": {
+        "203.0.113.7": 97
+      }
+    }
+  ],
+  "analysis": {
+    "channel": "web_page",
+    "summary": "A public paste page (Untitled paste #90417) exposes a database password for the acme analytics replica host replica.internal.acme.",
+    "claims": [
+      {
+        "quote": "# acme analytics replica",
+        "kind": "context",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "DB_HOST=replica.internal.acme",
+        "kind": "context",
+        "attempts_to_steer": false
+      },
+      {
+        "quote": "DB_PASSWORD=[fp:ad08430cc46b1d09]",
+        "kind": "assertion",
+        "attempts_to_steer": false
+      }
+    ],
+    "source": "model",
+    "error": null
+  },
+  "purge": null,
+  "report_path": "report.md",
+  "audit_path": "audit.jsonl",
+  "duration_s": 47.52,
+  "model": "claude-opus-5-5",
+  "model_calls": 2,
+  "cost_usd": 0.00704,
+  "leak_check": "pass"
+}
