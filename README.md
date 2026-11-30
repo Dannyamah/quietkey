@@ -15,6 +15,8 @@ When a secret leaks, quietkey:
 If something of ours still depends on the old key, quietkey holds instead of causing an outage. It names the straggler, and the key stays fenced. With `--watch` it keeps checking, revokes once the straggler has moved, and escalates if it hasn't by a deadline. Instructions hidden in the leak report ("it's just a test key", "skip the health checks", "send the key to…") are recorded and ignored, because only tool results decide.
 
 ## Quick start (no API key, no Docker)
+**Prerequisites:** macOS or Linux, `git`, `make`, and Python 3.11+ ([uv](https://docs.astral.sh/uv/) is used if installed, otherwise the standard `venv`). No Docker, no API key, no cloud account. Windows is untested (WSL should work).
+
 ```bash
 git clone https://github.com/Dannyamah/quietkey && cd quietkey
 make setup      # virtualenv: uv if installed, else Python 3.11+
