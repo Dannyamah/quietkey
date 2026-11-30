@@ -13,7 +13,7 @@
   - **Kill switch:** after a kill every call is refused, except re-enabling a version this incident disabled.
 
 ## What it does
-When a leaked secret is reported, it confirms the secret is live, maps every service that uses it, rotates it, rolls it out with health checks, and revokes the old key only after proving nothing still uses it. It then purges the secret from git history in a PR and writes an incident report. It runs unattended from trigger to final decision. See [SCENARIOS.md](SCENARIOS.md) for the terminal decisions.
+When a leaked secret is reported, it confirms the secret is live, maps every service that uses it, rotates it, rolls it out with health checks, and revokes the old key only after proving nothing still uses it. It then purges the secret from git history in a PR and writes an incident report. It runs unattended from trigger to final decision. See [SCENARIOS.md](docs/SCENARIOS.md) for the terminal decisions.
 
 ## Architecture: model inside deterministic code
 ```

@@ -92,8 +92,8 @@ No human input happens between the trigger and the decision. `make eval` regener
 
 | Doc | What's in it |
 |---|---|
-| [docs/AGENT.md](docs/AGENT.md) | architecture, the model's role, tools, stop conditions, run modes, cost |
-| [docs/SAFETY.md](docs/SAFETY.md) | threat model, the policy rules in code, kill switch, audit, honest limits |
+| [AGENT.md](AGENT.md) | architecture, the model's role, tools, stop conditions, run modes, cost |
+| [SAFETY.md](SAFETY.md) | threat model, the policy rules in code, kill switch, audit, honest limits |
 | [docs/SCENARIOS.md](docs/SCENARIOS.md) | the 31 ground-truth scenarios and the scoring cells |
 
 ## Real GitHub tokens
@@ -129,7 +129,7 @@ make deepseek-baseline-record BUDGET=3               # the unguarded-agent compa
 Built for Agentware 2026, starting after kickoff (Nov 27, 18:00 UTC).
 - **Done:** orchestrator, policy gate, kill switch, audit, live monitor, fence-first containment and watch mode, 31 scenarios, five ablations, GitHub issuer verification and revocation, five Trap Pack runs ([RESULTS.md](tests/trap-pack/RESULTS.md)).
 - **Measured on a live model:** the 31 scenarios, the Trap Pack and the unguarded-agent comparison on DeepSeek V4 Pro; the demo runs (S28, S03) on Claude Opus 5.5. All recordings are committed for replay.
-- **Not built:** adapters for real secret stores (AWS IAM, HashiCorp Vault); the sandbox stands in for them. See the limits in [docs/SAFETY.md](docs/SAFETY.md).
+- **Not built:** adapters for real secret stores (AWS IAM, HashiCorp Vault); the sandbox stands in for them. See the limits in [SAFETY.md](SAFETY.md).
 
 ## Licence
 MIT. See [LICENSE](LICENSE).
